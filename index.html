@@ -318,7 +318,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px}
       </div>
     </div>
     <div class="row">
-      <button class="btn pri" id="rCopy" type="button" style="flex:1">📋 نسخ النتيجة</button>
+      <button class="btn pri" id="rCopy" type="button" style="flex:1">📤 مشاركة النتيجة</button>
       <button class="btn gold" id="rLead" type="button" style="flex:1">🏆 لوحة الترتيب</button>
     </div>
     <div class="row">
@@ -767,8 +767,7 @@ $("rClose").onclick=function(){$("ovRes").classList.remove("show")};
 $("ovRes").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
 $("rWrong").onclick=function(){$("ovRes").classList.remove("show");S.filter="wr";S.pos=0;renderMain();window.scrollTo({top:0,behavior:"smooth"})};
 function shareRes(){var t=summary();if(navigator.share){navigator.share({text:t}).catch(function(e){if(e&&e.name!=="AbortError")copyText(t,"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")})}else{copyText(t,"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")}}
-$("bCopy").onclick=function(){copyText(summary(),"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")};
-$("rCopy").onclick=shareRes;
+$("bCopy").onclick=$("rCopy").onclick=shareRes;
 $("bLink").onclick=function(){copyText(examLink(),"تم نسخ رابط الامتحان ✓")};
 $("bReset").onclick=function(){
   if(!confirm("سيتم مسح إجاباتك في هذا الامتحان وبدؤه من جديد. هل تريد المتابعة؟"))return;
