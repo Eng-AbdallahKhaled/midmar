@@ -727,7 +727,7 @@ function openRes(){
   var s=stats(),p=Math.round(s.c*100/TOTAL),g=grade(p);
   $("rName").textContent=S.name.trim()||"المتسابق";
   $("rScore").textContent=s.c+" / "+TOTAL;
-  var I="⁦",J="⁩";$("rPct").textContent="نسبة الدرجة: "+I+p+"%"+J+(s.acc!==null?" · دقة الإجابات: "+I+s.acc+"%"+J:"");
+  var I="\u2066",J="\u2069";$("rPct").textContent="نسبة الدرجة: "+I+p+"%"+J+(s.acc!==null?" · دقة الإجابات: "+I+s.acc+"%"+J:"");
   $("rGrade").textContent=s.a?g[0]:"لم تبدأ بعد";
   $("rMsg").textContent=s.a===TOTAL?g[1]:(s.a?"أجبت عن "+s.a+" من "+TOTAL+" سؤالاً، تابع بهدوء ولا تستعجل.":"ابدأ بالإجابة عن الأسئلة وستظهر نتيجتك هنا.");
   $("rTf").textContent=s.ct+" / "+TFN;$("rMc").textContent=s.cm+" / "+(TOTAL-TFN);$("rAns").textContent=s.a;
