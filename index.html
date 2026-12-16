@@ -265,7 +265,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px}
     </div>
     <div class="row">
       <button id="bRes" class="btn" type="button">🏅 بطاقة النتيجة</button>
-      <button id="bCopy" class="btn pri" type="button">📋 نسخ النتيجة</button>
+      <button id="bCopy" class="btn pri" type="button">📤 مشاركة النتيجة</button>
       <button id="bLink" class="btn" type="button">🔗 نسخ الرابط</button>
       <button id="bReset" class="btn warn" type="button">↺ إعادة</button>
     </div>
@@ -766,7 +766,9 @@ $("bRes").onclick=openRes;
 $("rClose").onclick=function(){$("ovRes").classList.remove("show")};
 $("ovRes").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
 $("rWrong").onclick=function(){$("ovRes").classList.remove("show");S.filter="wr";S.pos=0;renderMain();window.scrollTo({top:0,behavior:"smooth"})};
-$("bCopy").onclick=$("rCopy").onclick=function(){copyText(summary(),"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")};
+function shareRes(){var t=summary();if(navigator.share){navigator.share({text:t}).catch(function(e){if(e&&e.name!=="AbortError")copyText(t,"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")})}else{copyText(t,"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")}}
+$("bCopy").onclick=function(){copyText(summary(),"تم نسخ ملخص النتيجة! الصقه في واتساب ✓")};
+$("rCopy").onclick=shareRes;
 $("bLink").onclick=function(){copyText(examLink(),"تم نسخ رابط الامتحان ✓")};
 $("bReset").onclick=function(){
   if(!confirm("سيتم مسح إجاباتك في هذا الامتحان وبدؤه من جديد. هل تريد المتابعة؟"))return;
