@@ -24,6 +24,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:100%;scroll-behavior:smooth}
+html,body{overscroll-behavior-y:none}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",sans-serif;
   line-height:1.85;font-size:1.08rem;padding-bottom:env(safe-area-inset-bottom)}
@@ -59,18 +60,19 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .brand-pill{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:3px 16px;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(243,215,138,.48);color:#f3d78a;font-family:"Amiri",Georgia,serif;font-size:1.12rem;font-weight:700;line-height:1.5;letter-spacing:.3px}
 
 /* لوحة التحكم */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0;box-shadow:var(--shadow)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin:12px 0;box-shadow:var(--shadow)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row+.row{margin-top:10px}
-.lbl{font-size:.9rem;color:var(--muted);min-width:68px;font-weight:700}
-.name{flex:1;min-width:160px;padding:9px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);outline:none;transition:border-color .2s}
+.name-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.lbl{font-size:.84rem;color:var(--muted);min-width:56px;font-weight:700}
+.name{flex:1 1 170px;min-width:0;padding:8px 12px;font-size:.95rem;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);outline:none;transition:border-color .2s}
 .name:focus{border-color:var(--pri)}
-.sync-pill{font-size:.82rem;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--pri);white-space:nowrap}
+.sync-pill{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--pri);white-space:normal;line-height:1.4;max-width:100%}
 .sync-pill.busy{background:var(--gold-soft);color:#7c590c}
 :root[data-theme="dark"] .sync-pill.busy{color:#f3d78a}
 .sync-pill.err{background:var(--bad-bg);color:var(--bad)}
-.time-strip{display:flex;flex-wrap:wrap;gap:12px;font-size:.84rem;color:var(--muted);background:var(--bg);padding:7px 12px;border-radius:10px;border:1px solid var(--line);width:100%}
-.time-strip span b{color:var(--ink)}
+.time-strip{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);background:var(--bg);padding:8px 11px;border-radius:10px;border:1px solid var(--line);width:100%}
+.time-strip span b{color:var(--ink);white-space:nowrap;display:inline-block}
 
 .btn{min-height:44px;padding:8px 15px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;font-weight:700;transition:all .18s}
 .btn:hover:not(:disabled){border-color:var(--pri);background:var(--soft);color:var(--pri)}
@@ -81,6 +83,19 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .btn.warn{color:var(--bad)}
 .btn.warn:hover:not(:disabled){background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.quick-grid .btn{min-height:42px;padding:6px 4px;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.more-box{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+.more-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-size:.9rem;font-weight:700;color:var(--ink);user-select:none}
+.more-box summary::-webkit-details-marker{display:none}
+.more-box summary::after{content:"▾";color:var(--muted);font-size:1.05rem;transition:transform .2s}
+.more-box[open] summary::after{transform:rotate(180deg)}
+.more-body{padding-top:10px}
+.more-body .btn{min-height:40px;padding:6px 10px;font-size:.86rem;white-space:nowrap}
+.more-body .fbtn{min-height:36px;padding:4px 11px;font-size:.84rem}
+.more-body .seg button{min-height:36px;padding:6px 12px;font-size:.88rem}
 
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);padding:2px}
 .seg button{border:0;background:transparent;padding:7px 14px;cursor:pointer;min-height:40px;font-weight:700;border-radius:9px;color:var(--muted)}
@@ -139,10 +154,11 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .jump input{width:92px;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);text-align:center;font-weight:700}
 .empty{text-align:center;color:var(--muted);padding:32px 12px;background:var(--card);border:1px dashed var(--line);border-radius:16px;margin:14px 0;font-weight:700}
 
-/* النوافذ المنبثقة */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px)}
+/* النوافذ المنبثقة وقفل تمرير الخلفية */
+html.ov-open,body.ov-open{overflow:hidden;overscroll-behavior:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px);overscroll-behavior:contain}
 .ov.show{display:flex}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;will-change:transform;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
 .modal h2{margin:0 0 8px;color:var(--pri);font-size:1.35rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px;margin:8px 0 14px}
 .gb{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
@@ -158,6 +174,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .break div{flex:1;background:var(--soft);border-radius:12px;padding:8px}
 .break b{display:block;font-size:1.28rem;color:var(--pri)}
 .res-times{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 14px;font-size:.9rem;display:flex;flex-direction:column;gap:4px;text-align:right}
+.res-times span{white-space:nowrap;display:inline-block}
 
 /* نافذة الترحيب والتسجيل الفوري */
 .start-modal{max-width:460px;text-align:center;border-top:5px solid var(--gold)}
@@ -169,7 +186,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .start-modal .btn.pri{width:100%;min-height:50px;font-size:1.08rem}
 
 /* لوحة الترتيب */
-.lb-wrap{overflow-x:auto}
+.lb-wrap{overflow-x:auto;overscroll-behavior-x:contain}
 .lb-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem;min-width:480px}
 .lb-table th{background:var(--soft);color:var(--pri);padding:8px 8px;text-align:right;border-bottom:2px solid var(--line);white-space:nowrap}
 .lb-table td{padding:8px 8px;border-bottom:1px solid var(--line)}
@@ -233,42 +250,50 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px}
   </header>
 
   <div class="panel">
-    <div class="row">
-      <span class="lbl">المتسابق</span>
-      <input id="name" class="name" type="text" maxlength="60" placeholder="اكتب اسمك هنا لتسجيل حضورك ونتيجتك تلقائياً..." autocomplete="off">
+    <div class="name-row">
+      <input id="name" class="name" type="text" maxlength="60" aria-label="اسم المتسابق" placeholder="اكتب اسمك هنا..." autocomplete="off">
       <span id="syncPill" class="sync-pill">🟢 الحفظ التلقائي مفعّل</span>
     </div>
-    <div class="row" id="timeStripRow" style="display:none">
-      <div class="time-strip">
-        <span>⏱️ وقت البدء: <b id="tStartDisp">—</b></span>
-        <span>🏁 وقت الانتهاء: <b id="tEndDisp">قيد الحل...</b></span>
+
+    <div class="quick-grid">
+      <button id="bLead" class="btn gold" type="button">🏆 الترتيب</button>
+      <button id="bRes" class="btn" type="button">🏅 النتيجة</button>
+      <button id="bNav" class="btn" type="button">🔢 الخريطة</button>
+    </div>
+
+    <details class="more-box">
+      <summary>⚙️ العرض والتصنيف والإعدادات</summary>
+      <div class="more-body">
+        <div class="row" id="timeStripRow" style="display:none">
+          <div class="time-strip">
+            <span>⏱️ البدء: <b id="tStartDisp">—</b></span>
+            <span>🏁 الانتهاء: <b id="tEndDisp">قيد الحل...</b></span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="lbl">العرض</span>
+          <div class="seg" role="group" aria-label="طريقة العرض">
+            <button id="mSingle" type="button">سؤال بسؤال</button>
+            <button id="mList" type="button">القائمة</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="lbl">التصنيف</span>
+          <div class="filters" id="filters"></div>
+        </div>
+        <div class="row">
+          <span class="lbl">المظهر</span>
+          <button id="bDark" class="btn" type="button">🌙 الوضع الليلي</button>
+          <button id="bFm" class="btn" type="button" aria-label="تصغير الخط">أ-</button>
+          <button id="bFp" class="btn" type="button" aria-label="تكبير الخط">أ+</button>
+        </div>
+        <div class="row">
+          <button id="bCopy" class="btn pri" type="button" style="flex:1">📤 مشاركة</button>
+          <button id="bLink" class="btn" type="button" style="flex:1">🔗 نسخ الرابط</button>
+          <button id="bReset" class="btn warn" type="button">↺ إعادة</button>
+        </div>
       </div>
-    </div>
-    <div class="row">
-      <span class="lbl">العرض</span>
-      <div class="seg" role="group" aria-label="طريقة العرض">
-        <button id="mSingle" type="button">سؤال بسؤال</button>
-        <button id="mList" type="button">القائمة كاملة</button>
-      </div>
-      <button id="bNav" class="btn" type="button">🔢 خريطة الأسئلة</button>
-      <button id="bLead" class="btn gold" type="button">🏆 لوحة الترتيب</button>
-    </div>
-    <div class="row">
-      <span class="lbl">التصنيف</span>
-      <div class="filters" id="filters"></div>
-    </div>
-    <div class="row">
-      <span class="lbl">المظهر</span>
-      <button id="bDark" class="btn" type="button">🌙 الوضع الليلي</button>
-      <button id="bFm" class="btn" type="button" aria-label="تصغير الخط">أ-</button>
-      <button id="bFp" class="btn" type="button" aria-label="تكبير الخط">أ+</button>
-    </div>
-    <div class="row">
-      <button id="bRes" class="btn" type="button">🏅 بطاقة النتيجة</button>
-      <button id="bCopy" class="btn pri" type="button">📤 مشاركة النتيجة</button>
-      <button id="bLink" class="btn" type="button">🔗 نسخ الرابط</button>
-      <button id="bReset" class="btn warn" type="button">↺ إعادة</button>
-    </div>
+    </details>
   </div>
 
   <div id="main"></div>
@@ -782,6 +807,91 @@ $("bRetry").onclick=load;
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")["ovNav","ovRes","ovLead"].forEach(function(i){$(i).classList.remove("show")});
 });
+
+/* ===== منع تمرير الخلفية + أنيميشن التمدد والارتداد (النوافذ + الصفحة الرئيسية) ===== */
+function syncOvLock(){
+  var open=!!document.querySelector(".ov.show");
+  document.documentElement.classList.toggle("ov-open",open);
+  document.body.classList.toggle("ov-open",open);
+}
+new MutationObserver(syncOvLock).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
+document.querySelectorAll(".ov").forEach(function(ov){
+  ov.addEventListener("touchmove",function(e){if(e.target===ov&&e.cancelable)e.preventDefault()},{passive:false});
+});
+var reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function attachBounce(listenEl,animEl,isPage){
+  var sy=0,sx=0,py=0,axis="",pull=false,active=false,timer=null;
+  function edges(){
+    if(isPage){
+      var top=window.scrollY||document.documentElement.scrollTop||0;
+      var sh=document.documentElement.scrollHeight;
+      return {atTop:top<=1.5,atBot:top+window.innerHeight>=sh-1.5};
+    }
+    return {atTop:animEl.scrollTop<=1.5,atBot:animEl.scrollTop+animEl.clientHeight>=animEl.scrollHeight-1.5};
+  }
+  function clearAfter(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(!pull){animEl.style.transition="";animEl.style.transformOrigin="";}
+    },420);
+  }
+  function reset(){
+    if(!active)return;
+    active=false;
+    if(pull||animEl.style.transform){
+      animEl.style.transition="transform .38s cubic-bezier(.22,1,.36,1)";
+      animEl.style.transform="";
+      clearAfter();
+    }
+    pull=false;axis="";
+  }
+  listenEl.addEventListener("touchstart",function(e){
+    if(e.touches.length!==1)return;
+    if(isPage&&(document.body.classList.contains("ov-open")||!$("load").hidden||$("app").hidden||(e.target.closest&&e.target.closest(".ov,.load"))))return;
+    clearTimeout(timer);
+    active=true;
+    sy=e.touches[0].clientY;sx=e.touches[0].clientX;
+    py=sy;axis="";pull=false;
+    animEl.style.transition="";
+  },{passive:true});
+  listenEl.addEventListener("touchmove",function(e){
+    if(!active||e.touches.length!==1)return;
+    var y=e.touches[0].clientY,x=e.touches[0].clientX;
+    var dy=y-sy,dx=x-sx;
+    if(!axis){
+      if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+      axis=Math.abs(dx)>Math.abs(dy)?"x":"y";
+    }
+    if(axis!=="y")return;
+    var ed=edges();
+    if(!pull){
+      if((ed.atTop&&dy>0)||(ed.atBot&&dy<0)){pull=true;py=y;}
+      else return;
+    }
+    var d=y-py;
+    if((ed.atTop&&d>0)||(ed.atBot&&d<0)){
+      var ad=Math.abs(d),sh=Math.min(46,Math.pow(ad,0.72)*1.4);
+      var dir=d>0?1:-1;
+      var shift=(dir*sh*0.48).toFixed(1);
+      var h=Math.max(animEl.offsetHeight||0,320);
+      var sc=(1+Math.min(0.045,(sh*0.46)/h)).toFixed(4);
+      if(e.cancelable)e.preventDefault();
+      animEl.style.transition="";
+      animEl.style.transformOrigin=d>0?"top center":"bottom center";
+      animEl.style.transform="translate3d(0,"+shift+"px,0) scaleY("+sc+")";
+    }else{
+      pull=false;
+      animEl.style.transition="transform .22s ease-out";
+      animEl.style.transform="";
+    }
+  },{passive:false});
+  listenEl.addEventListener("touchend",reset,{passive:true});
+  listenEl.addEventListener("touchcancel",reset,{passive:true});
+}
+if(!reduceMotion){
+  document.querySelectorAll(".ov .modal").forEach(function(m){attachBounce(m,m,false)});
+  attachBounce(document,$("app"),true);
+}
 
 loadState();applyTheme();
 if(!EXAM)notFound();else load();
