@@ -60,6 +60,7 @@ td.ltr, th.ltr {
 }
 .muted{color:var(--muted)}
 .small{font-size:.84rem}
+.adm-tbl td.small { white-space: nowrap; }
 
 /* ================= الشريط العلوي ================= */
 .topbar{position:sticky;top:0;z-index:20;background:#0f4233;color:#ffffff;
@@ -2883,8 +2884,7 @@ function admResTable(){
       rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + (r.legacy ? ' <span class="tag mut">قديم</span>' : '') + '</td><td class="ltr">' + esc(r.phone || '—') + '</td>' +
         '<td class="ltr"><b>' + (+r.score || 0) + '</b> / ' + (+d.total || 0) + '</td><td class="ltr">' + esc(r.acc) + '</td><td class="ltr">' + (+r.answered || 0) + '</td>' +
         '<td>' + (r.status === 'done' ? '<span class="tag ok">مكتمل</span>' : '<span class="tag mut">جارٍ</span>') + '</td>' +
-        '<td class="small ltr">' + esc(r.startTime) + '</td><td class="small ltr">' + esc(r.endTime) + '</td><td class="small ltr">' + esc(r.duration) + '</td></tr>').join('') +
-      '</tbody></table></div>' : '<div class="empty">لا توجد محاولات مطابقة.</div>');
+        '<td class="small">' + esc(r.startTime).replace(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})\s*-\s*(\d{1,2}:\d{2}:\d{2})\s*([صم])/g, '<span class="ltr">$1</span> · <span class="ltr">$2</span> $3') + '</td><td class="small">' + esc(r.endTime).replace(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})\s*-\s*(\d{1,2}:\d{2}:\d{2})\s*([صم])/g, '<span class="ltr">$1</span> · <span class="ltr">$2</span> $3') + '</td><td class="small">' + esc(r.duration) + '</td></tr>').join('') +      '</tbody></table></div>' : '<div class="empty">لا توجد محاولات مطابقة.</div>');
 }
 function admLoadResults(id, ctx){
   const box = $('rsBody');
