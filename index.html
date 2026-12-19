@@ -2797,6 +2797,7 @@ Act['adm-rq-no'] = b => admRqDecide(b, 'reject');
 
 /* ================= تبويب: الطلاب وإدارة الأجهزة ================= */
 Adm.stuList = [];
+Adm.stuLoaded = false;
 function admStuCard(s){
   const bl = s.status === 'blocked';
   return '<article class="adm-card ' + (bl ? 'off' : '') + '"><h3>' + esc(s.name) + '</h3>' +
@@ -2806,29 +2807,44 @@ function admStuCard(s){
     '<button class="btn sm" type="button" data-act="adm-st-reset" data-p="' + esc(s.pid) + '">🧹 تصفير الكود</button>' +
     '<button class="btn sm ' + (bl ? '' : 'warn') + '" type="button" data-act="adm-st-block" data-p="' + esc(s.pid) + '" data-b="' + (bl ? '0' : '1') + '">' + (bl ? '🔓 فك الحظر' : '⛔ حظر') + '</button></div></article>';
 }
-Adm.addTab({ id: 'students', title: '👥 الطلاب', order: 50, render(ctx){
-  ctx.host.innerHTML = '<h2 style="margin:0 0 8px">البحث عن طالب</h2><form data-form="adm-stu-q" class="row" novalidate>' +
-    '<input id="stQ" type="search" maxlength="60" placeholder="اسم الطالب (حرفان على الأقل)" style="flex:1;min-width:180px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:1rem" data-focus>' +
-    '<button class="btn pri" type="submit">🔍 بحث</button></form><div id="stErr"></div><div id="stList"><div class="empty">اكتب اسماً للبحث (يظهر حتى 30 نتيجة).</div></div>';
-  if (Adm.stuQ) { $('stQ').value = Adm.stuQ; }
-} });
-Forms['adm-stu-q'] = function(f){
-  const q = f.querySelector('#stQ').value.trim(), err = $('stErr'), btn = f.querySelector('button[type=submit]');
-  if (q.length < 2) { err.innerHTML = '<div class="msg warn">اكتب حرفين على الأقل للبحث.</div>'; return; }
-  err.innerHTML = ''; Adm.stuQ = q; btn.disabled = true;
-  $('stList').innerHTML = '<div class="sk"></div>';
-  aPost('students', { q: q }).then(d => {
-    btn.disabled = false;
+function admStuRender(){
+  const host = $('stList'), inp = $('stQ');
+  if (!host) return;
+  const q = (inp ? inp.value : '').trim().toLowerCase();
+  const list = q
+    ? Adm.stuList.filter(s => (s.name || '').toLowerCase().includes(q) || (s.pid || '').toLowerCase().includes(q))
+    : Adm.stuList;
+  const cnt = $('stCnt');
+  if (cnt) cnt.textContent = 'المعروض: ' + list.length + ' من ' + Adm.stuList.length;
+  host.innerHTML = list.length ? list.map(admStuCard).join('') : '<div class="empty">' + (q ? 'لا توجد نتائج مطابقة.' : 'لا يوجد طلاب مسجّلون بعد.') + '</div>';
+}
+function admStuLoad(force){
+  const host = $('stList'), err = $('stErr');
+  if (!host) return;
+  if (!force && Adm.stuLoaded) { admStuRender(); return; }
+  if (err) err.innerHTML = '';
+  host.innerHTML = '<div class="sk"></div>';
+  aPost('students', { q: '' }).then(d => {
     Adm.stuList = d.students || [];
-    if ($('stList')) $('stList').innerHTML = Adm.stuList.length ? Adm.stuList.map(admStuCard).join('') : '<div class="empty">لا توجد نتائج.</div>';
+    Adm.stuLoaded = true;
+    admStuRender();
   }).catch(e => {
-    btn.disabled = false;
-    if ($('stList')) $('stList').innerHTML = '';
+    if (host) host.innerHTML = '';
     if (e.code !== 'admin_auth' && err) err.innerHTML = '<div class="msg err">' + esc(errMsg(e)) + '</div>';
   });
-};
+}
+Adm.addTab({ id: 'students', title: '👥 الطلاب', order: 50, render(ctx){
+  ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الطلاب</h2><button class="btn sm" type="button" id="stReload">🔄 تحديث</button></div>' +
+    '<div class="row" style="margin:8px 0"><input id="stQ" type="search" maxlength="60" placeholder="اكتب اسماً أو معرّفاً للفلترة الفورية..." style="flex:1;min-width:180px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:1rem"></div>' +
+    '<div id="stCnt" class="small muted" style="margin-bottom:6px"></div><div id="stErr"></div><div id="stList"></div>';
+  if (Adm.stuQ) $('stQ').value = Adm.stuQ;
+  $('stQ').addEventListener('input', function(){ Adm.stuQ = this.value; admStuRender(); });
+  $('stReload').addEventListener('click', function(){ admStuLoad(true); });
+  admStuLoad(false);
+} });
+Forms['adm-stu-q'] = function(){ admStuRender(); };
 const admStuName = pid => (Adm.stuList.find(s => s.pid === pid) || {}).name || pid;
-function admStuRefresh(){ const f = document.querySelector('form[data-form="adm-stu-q"]'); if (f && Adm.tab === 'students') Forms['adm-stu-q'](f); }
+function admStuRefresh(){ if (Adm.tab === 'students') admStuLoad(true); }
 Act['adm-st-block'] = b => {
   const pid = b.dataset.p, blocking = b.dataset.b === '1';
   UI.confirm(blocking ? 'سيُحظر «' + admStuName(pid) + '» من الدخول واستخدام حسابه. حظر الطالب؟' : 'سيُسمح لـ «' + admStuName(pid) + '» بالدخول من جديد. فك الحظر؟',
