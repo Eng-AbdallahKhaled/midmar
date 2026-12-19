@@ -7,14 +7,6 @@
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="apple-touch-icon" href="logo.webp">
 
-<meta property="og:type" content="website">
-<meta property="og:title" content="منصة مِضْمَار | المسابقات والامتحانات">
-<meta property="og:description" content="شارك في مسابقات واختبارات منصة مِضْمَار التفاعلية وتابع ترتيبك في لوحة الشرف.">
-<meta property="og:url" content="https://eng-abdallahkhaled.github.io/midmar/">
-<meta property="og:image" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="منصة مِضْمَار للمسابقات والامتحانات التفاعلية: سجّل دخولك، اختر مسابقتك، وتابع نتيجتك وترتيبك.">
 <meta name="theme-color" content="#0f4233">
 
@@ -22,14 +14,19 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="مِضْمَار">
 <meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="مِضْمَار — منصة المسابقات والامتحانات التفاعلية">
-<meta property="og:description" content="سجّل دخولك، اختر مسابقتك، وتابع نتيجتك وترتيبك على منصة مِضْمَار.">
-<!-- og:image: ضع هنا رابط الصورة (رابط مطلق https، يفضّل 1200×630) ثم أزل علامات التعليق:
-<meta property="og:image" content="">
--->
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="مِضْمَار — منصة المسابقات والامتحانات التفاعلية">
-<meta name="twitter:description" content="سجّل دخولك، اختر مسابقتك، وتابع نتيجتك وترتيبك على منصة مِضْمَار.">
+<meta property="og:url" content="https://eng-abdallahkhaled.github.io/midmar/">
+<meta property="og:title" content="منصة مِضْمَار | المسابقات والامتحانات التفاعلية">
+<meta property="og:description" content="شارك في مسابقات واختبارات منصة مِضْمَار التفاعلية وتابع ترتيبك في لوحة الشرف.">
+<meta property="og:image" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpeg?v=2">
+<meta property="og:image:secure_url" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpeg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="منصة مِضْمَار — المسابقات والامتحانات التفاعلية">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="منصة مِضْمَار | المسابقات والامتحانات التفاعلية">
+<meta name="twitter:description" content="شارك في مسابقات واختبارات منصة مِضْمَار التفاعلية وتابع ترتيبك في لوحة الشرف.">
+<meta name="twitter:image" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpeg?v=2">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,7 +64,7 @@ select {
   padding: 8px 12px;
 }
 select option {
-  background: var(--bg);
+  background: var(--card);
   color: var(--ink);
 }
 a{color:var(--pri)}
@@ -84,14 +81,18 @@ td.ltr, th.ltr {
 .muted{color:var(--muted)}
 .small{font-size:.84rem}
 .adm-tbl td.small { white-space: nowrap; }
+.adm-sel,.adm-inp{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:1rem;outline:none}
+.adm-sel:focus,.adm-inp:focus{border-color:var(--pri)}
 
 /* ================= الشريط العلوي ================= */
 .topbar{position:sticky;top:0;z-index:20;background:#0f4233;color:#ffffff;
   padding:calc(6px + env(safe-area-inset-top)) 12px 6px;box-shadow:0 2px 10px rgba(0,0,0,.22);min-height:var(--tb)}
 :root[data-theme="dark"] .topbar{background:#0a2920;color:#e8edea;border-bottom:1px solid var(--line)}
 .tb-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:6px}
-.tb-brand{flex:1;min-width:0;font-family:"Amiri",Georgia,serif;color:#f3d78a;font-weight:700;font-size:1.28rem;
+.tb-brand{flex:1;min-width:0;display:inline-flex;align-items:center;gap:7px;font-family:"Amiri",Georgia,serif;color:#f3d78a;font-weight:700;font-size:1.28rem;
   text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-logo{width:28px;height:28px;border-radius:7px;object-fit:cover;flex:0 0 auto;border:1px solid rgba(243,215,138,.35)}
+.pill-logo{width:20px;height:20px;border-radius:5px;object-fit:cover;flex:0 0 auto}
 .tb-btn{min-height:40px;min-width:40px;padding:4px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.2);
   background:rgba(255,255,255,.12);color:#ffffff;font-weight:700;font-size:.92rem;cursor:pointer;transition:background .18s}
 .tb-btn:hover{background:rgba(255,255,255,.22)}
@@ -174,7 +175,8 @@ td.ltr, th.ltr {
 .ex .when{margin-top:6px;font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:1px}
 .ex .when b{color:var(--ink)}
 .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
-.tag{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--pri);line-height:1.2;white-space:nowrap;vertical-align:middle}
+.tags>.ph,.tags>#exPhase{display:inline-flex;align-items:center;line-height:1}
+.tag{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:2.25em;min-height:28px;font-size:.78rem;font-weight:700;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--pri);line-height:1;white-space:nowrap;vertical-align:middle}
 .tag.gold{background:var(--gold-soft);color:var(--gold-ink)}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}
 .tag.bad{background:var(--bad-bg);color:var(--bad)}
@@ -207,7 +209,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 
 @media (max-width:520px){
   .hero h1{font-size:1.35rem}
-  .tb-btn.user{max-width:110px}
+  .tb-in{gap:4px}
+  .tb-brand{font-size:1.14rem;gap:5px}
+  .tb-logo{width:26px;height:26px}
+  .tb-btn{min-width:36px;min-height:38px;padding:3px 7px;font-size:.84rem}
+  .tb-btn.user{max-width:96px}
   .modal{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -264,14 +270,15 @@ const K = {
   adminTok: 'mdm_admin_token_v2',                  // توكن الأدمن (sessionStorage) — مستقل تماماً
   devreq: 'mdm_device_request',                    // طلب جهاز معلّق (localStorage)
   prefs: 'quiz_prefs',                             // تفضيلات العرض (متوافقة مع النسخة القديمة)
-  legacyLinked: 'mdm_legacy_linked'                // علامة منع تكرار ربط legacyPid
+  legacyLinked: 'mdm_legacy_linked',               // علامة منع تكرار ربط legacyPid
+  homeCache: 'mdm_home_cache'                      // كاش مؤقت للرئيسية (عرض فوري + تحديث بالخلفية)
 };
 const $ = id => document.getElementById(id);
 const H = {};            // نقاط ربط تملؤها الأجزاء اللاحقة (authLost, adminLost, session, examActions ...)
 const Views = {};        // الشاشات: Views[name](el, route)
 const Act = {};          // أحداث data-act
 const Forms = {};        // نماذج data-form
-const State = { offset: 0, open: {} };
+const State = { offset: 0, open: {}, examMeta: {} };
 const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ================= التخزين ================= */
@@ -364,6 +371,10 @@ const latin = v => String(v == null ? '' : v)
 const cleanName = v => String(v == null ? '' : v)
   .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 const canonExam = raw => { const r = String(raw || '').trim().toLowerCase(); return ALIASES[r] || r; };
+const normAr = v => String(v == null ? '' : v).toLowerCase()
+  .replace(/[\u064B-\u065F\u0670]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+  .replace(/\s+/g, ' ').trim();
 
 /* رقم الواتساب: نفس منطق Config.gs/normPhone_ مع cc=20 (للتحقق قبل الإرسال فقط) */
 function normPhone(raw){
@@ -748,7 +759,7 @@ window.addEventListener('hashchange', () => Router.render());
 function renderTopbar(){
   const s = Session.get(), r = Router.cur || { name: 'home' };
   $('tbIn').innerHTML =
-    '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '"><img src="logo.webp" alt="مضمار" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-left:6px;object-fit:cover;"> مِضْمَار</a>' +
+    '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '"><img class="tb-logo" src="logo.webp" alt=""><span>مِضْمَار</span></a>' +
     (r.name === 'admin' ? '' :
       (s ? '<button class="tb-btn user" type="button" data-act="acct" aria-label="حسابي">👤 ' + esc(s.name) + '</button>'
          : '<button class="tb-btn" type="button" data-act="login">🔐 دخول</button>')) +
@@ -875,16 +886,21 @@ function renderHome(d){
     });
   });
 }
-function loadHome(silent){
+function homeSig(d){
+  try { return JSON.stringify((d && d.sections) || []); } catch (e) { return ''; }
+}
+function loadHome(silent, cachedSig){
   const r = Router.cur;
   apiGet('home').then(d => {
     setServerNow(d.now); homeAt = Date.now();
+    store.set(K.homeCache, { at: homeAt, data: d });
     if (Router.cur !== r) return;
+    if (cachedSig && homeSig(d) === cachedSig) return;
     renderHome(d);
   }).catch(e => {
     if (Router.cur !== r) return;
     const b = $('homeBody');
-    if (!b || (silent && b.querySelector('.sec'))) return;
+    if (!b || (silent && (b.querySelector('.sec') || b.querySelector('.empty')))) return;
     b.innerHTML = errBlock(e, 'retry-view');
   });
 }
@@ -896,13 +912,19 @@ function pendingBanner(){
 Views.home = function(el){
   const s = Session.get();
   el.innerHTML =
-    '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img src="logo.webp" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-left:5px;object-fit:cover;"> منصة مِضْمَار</div>' +
+    '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div>' +
     '<h1>المسابقات والامتحانات</h1><p>' + (s ? 'أهلاً بك يا ' + esc(s.name) + ' 🌿 — اختر مسابقتك' : 'اختر مسابقتك، وسجّل دخولك لتبدأ الحل') + '</p></header>' +
     pendingBanner() +
     (!s && !DevReq.get() ? '<div class="banner"><span>🔐 سجّل دخولك لتتمكن من الحل وحفظ نتيجتك باسمك.</span>' +
       '<button class="btn sm pri" type="button" data-act="login">دخول / تسجيل</button></div>' : '') +
     '<div id="homeBody"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
-  loadHome(false);
+  const hc = store.get(K.homeCache);
+  if (hc && hc.data && Array.isArray(hc.data.sections)) {
+    renderHome(hc.data);
+    loadHome(true, homeSig(hc.data));
+  } else {
+    loadHome(false, '');
+  }
 };
 
 /* ================= تفاصيل الامتحان قبل البدء ================= */
@@ -1002,23 +1024,44 @@ function examActionsArea(r){
 }
 Views.exam = function(el, r){
   const back = '<a class="back" data-nav href="' + esc(HOME_PATH()) + '">‹ كل المسابقات</a>';
-  el.innerHTML = back + '<div class="sk"></div><div class="sk"></div>';
-  apiGet('exam', { exam: r.id }).then(d => {
-    if (Router.cur !== r) return;
-    const x = d.exam; r.x = x;
+  const seed = State.examMeta[r.id] || HOME[r.id] || null;
+  let booted = false;
+  const startExamView = (x) => {
+    r.x = x;
     document.title = x.title + ' | مِضْمَار';
-    el.innerHTML = back + examHero(x) + examInfo(x) + '<div id="exActions"></div>';
+    if (!booted) {
+      booted = true;
+      el.innerHTML = back + '<div id="exTop">' + examHero(x) + examInfo(x) + '</div><div id="exActions"></div>';
+      examActionsArea(r);
+      if (r.hash === 'leaderboard' && H.leaderboard) H.leaderboard(r);
+    } else {
+      const top = $('exTop');
+      if (top) top.innerHTML = examHero(x) + examInfo(x);
+      if (r.open && $('exBtns')) {
+        const lb = '<a class="btn gold" data-nav href="?exam=' + encodeURIComponent(r.id) + '#leaderboard" style="flex:1">🏆 لوحة الترتيب</a>';
+        $('exBtns').innerHTML = examButtons(x, r.open) + lb;
+      }
+    }
     Router.tick(() => {
       const p = $('exPhase'), w = $('exWhen');
       if (p) p.innerHTML = phaseTag(x);
       if (w) w.innerHTML = whenHTML(x);
     });
-    examActionsArea(r);
-    if (r.hash === 'leaderboard' && H.leaderboard) H.leaderboard(r);
+  };
+  if (seed) startExamView(seed);
+  else el.innerHTML = back + '<div class="sk"></div><div class="sk"></div>';
+  apiGet('exam', { exam: r.id }).then(d => {
+    if (Router.cur !== r) return;
+    State.examMeta[r.id] = d.exam;
+    if (!booted || JSON.stringify(seed) !== JSON.stringify(d.exam)) startExamView(d.exam);
   }).catch(e => {
     if (Router.cur !== r) return;
-    el.innerHTML = back + (e.code === 'not_found'
-      ? '<div class="empty">🔎 هذا الامتحان غير موجود أو غير منشور بعد.</div>' : errBlock(e, 'retry-view'));
+    if (e.code === 'not_found') {
+      delete State.examMeta[r.id];
+      el.innerHTML = back + '<div class="empty">🔎 هذا الامتحان غير موجود أو غير منشور بعد.</div>';
+    } else if (!booted) {
+      el.innerHTML = back + errBlock(e, 'retry-view');
+    }
   });
 };
 
@@ -2059,7 +2102,7 @@ Act['x-home'] = () => { if (X && X.resM) X.resM.close(); Router.go(location.path
     '.cert-sheet{background:#fffdf6;color:#1e2925;border:3px double #b88b26;outline:6px solid #124e3c;outline-offset:-14px;border-radius:6px;padding:34px 26px;text-align:center;',
     'font-family:"Cairo","Segoe UI",Tahoma,sans-serif;line-height:1.9;-webkit-print-color-adjust:exact;print-color-adjust:exact;direction:rtl}',
     '.cert-sheet .c-bism{font-family:"Amiri",Georgia,serif;color:#b88b26;font-size:1.4rem;font-weight:700}',
-    '.cert-sheet .c-brand{display:inline-block;margin:4px 0 8px;padding:2px 18px;border:1px solid #b88b26;border-radius:999px;color:#124e3c;font-family:"Amiri",Georgia,serif;font-size:1.1rem;font-weight:700}',
+    '.cert-sheet .c-brand{display:inline-flex;align-items:center;gap:6px;margin:4px 0 8px;padding:2px 18px;border:1px solid #b88b26;border-radius:999px;color:#124e3c;font-family:"Amiri",Georgia,serif;font-size:1.1rem;font-weight:700}',
     '.cert-sheet h2{font-family:"Amiri",Georgia,serif;font-size:2.3rem;margin:6px 0;color:#124e3c}',
     '.cert-sheet .c-name{font-family:"Amiri",Georgia,serif;font-size:2rem;font-weight:700;color:#7c590c;border-bottom:2px solid #b88b26;display:inline-block;padding:0 22px;margin:6px 0}',
     '.cert-sheet .c-exam{font-size:1.25rem;font-weight:800;color:#124e3c;margin:6px 0}',
@@ -2233,7 +2276,7 @@ function achRender(el, d){
 }
 function achHero(){
   const s = Session.get();
-  return '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill">✦ منصة مِضْمَار</div>' +
+  return '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div>' +
     '<h1>🎖️ إنجازاتي</h1><p>' + (s ? esc(s.name) : 'سجّل دخولك لعرض إنجازاتك') + '</p></header>' +
     '<a class="back" data-nav href="' + esc(location.pathname) + '">‹ كل المسابقات</a>';
 }
@@ -2265,7 +2308,7 @@ Views.achievements = function(el, r){
 function certHTML(it){
   const total = +it.total || 0, date = it.endTime || fmtMs(nowS());
   return '<div class="cert-sheet" id="certSheet">' +
-    '<div class="c-bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="c-brand">✦ منصة مِضْمَار</div>' +
+    '<div class="c-bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="c-brand"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div>' +
     '<h2>شهادة تقدير</h2><div>تشهد منصة مِضْمَار بأن المتسابق</div>' +
     '<div class="c-name">' + esc(ACH.name || (Session.get() || {}).name || '') + '</div>' +
     '<div>قد أتمّ بتفوّق مسابقة</div><div class="c-exam">«' + esc(it.title) + '»</div>' +
@@ -2343,6 +2386,21 @@ Act['cert-print'] = () => { window.print(); };
 const Adm = {
   tab: 'dash', params: {}, seq: 0, tabs: {}, edM: null, edId: '', edQ0: '', edDirty: false, saving: false,
   cache: { exams: [], sections: [] },
+  _dash: null, _dashSrv: null, _examsLoaded: false, _secsLoaded: false,
+  _reqs: null, _reqsLoaded: false, _resCache: {}, _delCache: {}, _recCache: {},
+  resetCache(){
+    Adm.cache = { exams: [], sections: [] };
+    Adm._dash = null; Adm._dashSrv = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
+    Adm._reqs = null; Adm._reqsLoaded = false;
+    Adm._resCache = {}; Adm._delCache = {}; Adm._recCache = {};
+    Adm.stuList = []; Adm.stuLoaded = false; Adm.stuQ = ''; Adm.res = null;
+  },
+  invExams(id){
+    Adm._dash = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
+    if (id) { delete Adm._resCache[id]; delete Adm._delCache[id]; delete State.examMeta[id]; }
+    else { Adm._resCache = {}; Adm._delCache = {}; State.examMeta = {}; }
+    store.del(K.homeCache);
+  },
   addTab(t){ Adm.tabs[t.id] = t; },
   list(){ return Object.keys(Adm.tabs).map(k => Adm.tabs[k]).filter(t => t.nav !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); },
   renderNav(){
@@ -2350,34 +2408,34 @@ const Adm = {
     if (!n) return;
     n.innerHTML = Adm.list().map(t => '<button type="button" class="adm-tab' + (t.id === Adm.tab ? ' on' : '') + '" data-act="adm-tab" data-t="' + esc(t.id) + '">' + esc(t.title) + '</button>').join('');
   },
-  show(id, params){
+  show(id, params, force){
     const t = Adm.tabs[id] || Adm.tabs.dash;
     Adm.tab = t.id; Adm.params = params || {};
     const seq = ++Adm.seq, host = $('admBody');
     if (!host) return;
     Adm.renderNav();
-    host.innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    t.render({ host: host, params: Adm.params, seq: seq, live: () => Adm.seq === seq && $('admBody') === host });
+    if (force) host.innerHTML = '<div class="sk"></div><div class="sk"></div>';
+    t.render({ host: host, params: Adm.params, seq: seq, force: !!force, live: () => Adm.seq === seq && $('admBody') === host });
   },
   /* للربط من التبويبات الأخرى (النتائج، الأسئلة المحذوفة ...) */
   go(id, params){
     if (!Adm.tabs[id]) { toast('هذا التبويب غير مُحمَّل في هذه النسخة'); return false; }
-    Adm.show(id, params);
+    Adm.show(id, params, false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return true;
   },
-  reload(){ Adm.show(Adm.tab, Adm.params); }
+  reload(force){ Adm.show(Adm.tab, Adm.params, force !== false); }
 };
 const ADMIN_TABS = Adm.tabs;
 const admLive = ctx => ctx.live();
-Act['adm-tab'] = b => Adm.show(b.dataset.t, {});
-Act['adm-reload'] = () => { if ($('admBody')) Adm.reload(); else Router.render(); };
+Act['adm-tab'] = b => Adm.show(b.dataset.t, {}, false);
+Act['adm-reload'] = () => { if ($('admBody')) Adm.reload(true); else Router.render(); };
 Act['adm-copy'] = b => copyText(b.dataset.t || '', 'تم نسخ الرابط ✓');
 
 /* ================= الدخول والخروج ================= */
 function admLogin(el, msg){
   document.title = 'دخول الأدمن | مِضْمَار';
-  el.innerHTML = '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill">✦ منصة مِضْمَار</div><h1>🛠️ دخول الأدمن</h1><p>منطقة خاصة بمشرفي المنصة</p></header>' +
+  el.innerHTML = '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div><h1>🛠️ دخول الأدمن</h1><p>منطقة خاصة بمشرفي المنصة</p></header>' +
     '<div class="panel" style="max-width:420px;margin:14px auto">' + (msg ? '<div class="msg warn">' + esc(msg) + '</div>' : '') +
     '<div id="admErr"></div><form data-form="adm-login" novalidate><div class="fld"><label for="admPw">كلمة المرور</label>' +
     '<input id="admPw" type="password" autocomplete="current-password" maxlength="100" data-focus></div>' +
@@ -2402,13 +2460,14 @@ Forms['adm-login'] = function(f){
 H.adminLost = function(){
   if (!AdminSession.get()) return;
   AdminSession.clear();
+  Adm.resetCache();
   UI.stack.slice().forEach(m => m.close());
   if (Router.cur && Router.cur.name === 'admin') admLogin($('view'), 'انتهت جلسة الأدمن، سجّل الدخول من جديد.');
 };
 Act['adm-logout'] = () => {
   UI.confirm('تسجيل الخروج من لوحة الأدمن؟', { title: 'خروج', ok: 'خروج' }).then(ok => {
     if (!ok) return;
-    const done = () => { AdminSession.clear(); Adm.cache = { exams: [], sections: [] }; admLogin($('view'), ''); toast('تم تسجيل الخروج'); };
+    const done = () => { AdminSession.clear(); Adm.resetCache(); admLogin($('view'), ''); toast('تم تسجيل الخروج'); };
     aPost('logout').then(done, done);        // admin.logout ثم مسح توكن الأدمن فقط
   });
 };
@@ -2421,40 +2480,77 @@ Views.admin = function(el, r){
 };
 
 /* ================= تبويب: لوحة المعلومات + حالة السيرفر ================= */
+function fmtAdmDt(v){
+  const raw = latin(String(v == null ? '' : v)).trim();
+  if (!raw) return '—';
+  const dm = raw.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  const tm = raw.match(/(\d{1,2}:\d{2}(?::\d{2})?)\s*([صم])/);
+  if (dm && tm) {
+    const dStr = dm[1] + '-' + String(dm[2]).padStart(2, '0') + '-' + String(dm[3]).padStart(2, '0');
+    return '<span class="ltr">' + esc(dStr) + '</span> · <span class="ltr">' + esc(tm[1]) + '</span> ' + esc(tm[2]);
+  }
+  return esc(raw);
+}
+function admRenderDash(d){
+  const b = $('dBody');
+  if (!b || !d) return;
+  const ex = d.exams || [], pub = ex.filter(e => e.status === 'published').length, reqs = (d.requests || []).length;
+  const recent = (d.recent || []).map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.title) + '</td>' +
+    '<td class="ltr">' + (+r.score || 0) + ' / ' + (+r.answered || 0) + '</td><td>' + (r.done ? '✅ مكتمل' : '⏳ جارٍ') + '</td>' +
+    '<td>' + (r.kind === 'official' ? 'رسمي' : 'تدريبي') + '</td><td class="small">' + (r.atMs ? fmtAdmDt(fmtMs(r.atMs)) : '—') + '</td></tr>').join('');
+  b.innerHTML = '<div class="adm-grid">' +
+    '<div class="adm-stat"><b>' + (+d.students || 0) + '</b><span>الطلاب المسجّلون</span></div>' +
+    '<div class="adm-stat"><b>' + ex.length + '</b><span>الامتحانات (منشور ' + pub + ' · مسودة ' + (ex.length - pub) + ')</span></div>' +
+    '<div class="adm-stat"><b>' + reqs + '</b><span>طلبات أجهزة معلّقة' + (reqs && Adm.tabs.requests ? '<br><button class="link" type="button" data-act="adm-tab" data-t="requests">عرضها</button>' : '') + '</span></div>' +
+    '<div class="adm-stat"><b>' + (d.sections || []).length + '</b><span>الأقسام</span></div></div>' +
+    '<div class="panel"><h3>آخر الأنشطة</h3>' + (recent ? '<div class="lb-wrap"><table class="adm-tbl"><thead><tr><th>المتسابق</th><th>الامتحان</th><th>الدرجة / المجاب</th><th>الحالة</th><th>النوع</th><th>الوقت (القاهرة)</th></tr></thead><tbody>' + recent + '</tbody></table></div>' : '<div class="empty" style="margin:6px 0">لا توجد أنشطة بعد.</div>') + '</div>';
+}
+function admRenderSrv(s){
+  const el = $('dSrv');
+  if (!el || !s) return;
+  el.innerHTML = '<div class="panel"><h3>🩺 حالة السيرفر</h3>' +
+    '<div class="kv"><span>إصدار الخلفية</span><span class="ltr">' + esc(s.v) + '</span></div>' +
+    '<div class="kv"><span>إصدار الواجهة</span><span class="ltr">' + esc(APP_V) + '</span></div>' +
+    '<div class="kv"><span>وقت الخادم</span><span class="ltr">' + esc(fmtMs(s.now, true)) + '</span></div>' +
+    '<div class="kv"><span>فرق ساعة جهازك عن الخادم</span><span class="ltr">' + (s.skew > 0 ? '+' : '') + s.skew + ' ث (تقريبي)</span></div>' +
+    '<div class="kv"><span>زمن الاستجابة</span><span class="ltr">' + s.ms + ' ms</span></div>' +
+    (String(s.v) !== APP_V ? '<div class="msg warn" style="margin-top:8px">إصدار الخلفية يختلف عن إصدار الواجهة.</div>' : '') +
+    '<div class="small muted" style="margin-top:6px">ملاحظة: دالة <b>diagnose()</b> (فحص الجاهزية الكامل) متاحة من قائمة Google Sheets فقط وليست endpoint ويب.</div></div>';
+}
 Adm.addTab({ id: 'dash', title: '📊 المعلومات', order: 10, render(ctx){
   const h = ctx.host;
   h.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">ملخص المنصة</h2><button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button></div>' +
     '<div id="dBody"><div class="sk"></div><div class="sk"></div></div><div id="dSrv"></div>';
+  if (!ctx.force && Adm._dash) {
+    admRenderDash(Adm._dash);
+    if (Adm._dashSrv) admRenderSrv(Adm._dashSrv);
+    return;
+  }
+  const loadPing = () => {
+    const t0 = Date.now();
+    apiGet('ping').then(p => {
+      if (!admLive(ctx) || !$('dSrv')) return;
+      const t1 = Date.now(), mid = (t0 + t1) / 2;
+      setServerNow(p.now);
+      Adm._dashSrv = { v: p.v, now: p.now, skew: Math.round((mid - p.now) / 1000), ms: t1 - t0 };
+      admRenderSrv(Adm._dashSrv);
+    }).catch(e => { if (admLive(ctx) && $('dSrv')) $('dSrv').innerHTML = '<div class="panel"><div class="msg err">تعذّر فحص السيرفر: ' + esc(errMsg(e)) + '</div></div>'; });
+  };
   aPost('dashboard').then(d => {
     if (!admLive(ctx)) return;
     setServerNow(d.serverNow);
-    Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || [];
-    const ex = d.exams || [], pub = ex.filter(e => e.status === 'published').length, reqs = (d.requests || []).length;
-    const recent = (d.recent || []).map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.title) + '</td>' +
-      '<td class="ltr">' + (+r.score || 0) + ' / ' + (+r.answered || 0) + '</td><td>' + (r.done ? '✅ مكتمل' : '⏳ جارٍ') + '</td>' +
-      '<td>' + (r.kind === 'official' ? 'رسمي' : 'تدريبي') + '</td><td class="small ltr">' + esc(r.atMs ? fmtMs(r.atMs) : '—') + '</td></tr>').join('');
-    $('dBody').innerHTML = '<div class="adm-grid">' +
-      '<div class="adm-stat"><b>' + (+d.students || 0) + '</b><span>الطلاب المسجّلون</span></div>' +
-      '<div class="adm-stat"><b>' + ex.length + '</b><span>الامتحانات (منشور ' + pub + ' · مسودة ' + (ex.length - pub) + ')</span></div>' +
-      '<div class="adm-stat"><b>' + reqs + '</b><span>طلبات أجهزة معلّقة' + (reqs && Adm.tabs.requests ? '<br><button class="link" type="button" data-act="adm-tab" data-t="requests">عرضها</button>' : '') + '</span></div>' +
-      '<div class="adm-stat"><b>' + (d.sections || []).length + '</b><span>الأقسام</span></div></div>' +
-      '<div class="panel"><h3>آخر الأنشطة</h3>' + (recent ? '<div class="lb-wrap"><table class="adm-tbl"><thead><tr><th>المتسابق</th><th>الامتحان</th><th>الدرجة / المجاب</th><th>الحالة</th><th>النوع</th><th>الوقت (القاهرة)</th></tr></thead><tbody>' + recent + '</tbody></table></div>' : '<div class="empty" style="margin:6px 0">لا توجد أنشطة بعد.</div>') + '</div>';
+    Adm._dash = d;
+    if (Array.isArray(d.exams)) {
+      Adm.cache.exams = d.exams;
+      if (!d.exams.length || d.exams[0].link !== undefined) Adm._examsLoaded = true;
+    }
+    if (Array.isArray(d.sections)) {
+      Adm.cache.sections = d.sections;
+      if (!d.sections.length || d.sections[0].order !== undefined) Adm._secsLoaded = true;
+    }
+    admRenderDash(d);
+    loadPing();
   }).catch(e => { if (admLive(ctx)) $('dBody').innerHTML = errBlock(e, 'adm-reload'); });
-  /* حالة السيرفر: ping (diagnose() غير متاحة كـ endpoint) */
-  const t0 = Date.now();
-  apiGet('ping').then(p => {
-    if (!admLive(ctx) || !$('dSrv')) return;
-    const t1 = Date.now(), mid = (t0 + t1) / 2, skew = Math.round((mid - p.now) / 1000);
-    setServerNow(p.now);
-    $('dSrv').innerHTML = '<div class="panel"><h3>🩺 حالة السيرفر</h3>' +
-      '<div class="kv"><span>إصدار الخلفية</span><span class="ltr">' + esc(p.v) + '</span></div>' +
-      '<div class="kv"><span>إصدار الواجهة</span><span class="ltr">' + esc(APP_V) + '</span></div>' +
-      '<div class="kv"><span>وقت الخادم</span><span class="ltr">' + esc(fmtMs(p.now, true)) + '</span></div>' +
-      '<div class="kv"><span>فرق ساعة جهازك عن الخادم</span><span class="ltr">' + (skew > 0 ? '+' : '') + skew + ' ث (تقريبي)</span></div>' +
-      '<div class="kv"><span>زمن الاستجابة</span><span class="ltr">' + (t1 - t0) + ' ms</span></div>' +
-      (String(p.v) !== APP_V ? '<div class="msg warn" style="margin-top:8px">إصدار الخلفية يختلف عن إصدار الواجهة.</div>' : '') +
-      '<div class="small muted" style="margin-top:6px">ملاحظة: دالة <b>diagnose()</b> (فحص الجاهزية الكامل) متاحة من قائمة Google Sheets فقط وليست endpoint ويب.</div></div>';
-  }).catch(e => { if (admLive(ctx) && $('dSrv')) $('dSrv').innerHTML = '<div class="panel"><div class="msg err">تعذّر فحص السيرفر: ' + esc(errMsg(e)) + '</div></div>'; });
 } });
 
 /* ================= تبويب: الأقسام (admin.saveSection) ================= */
@@ -2487,25 +2583,32 @@ Forms['adm-sec'] = function(f){
   btn.disabled = true;
   aPost('saveSection', body).then(res => {
     if (Adm.secM) Adm.secM.close();
+    Adm.invExams();
     toast(res.created ? 'تم إنشاء القسم ✓' : 'تم تحديث القسم ✓');
-    if (Adm.tab === 'sections' || Adm.tab === 'exams') Adm.reload();
+    if (Adm.tab === 'sections' || Adm.tab === 'exams') Adm.reload(true);
   }).catch(e => { btn.disabled = false; if (e.code !== 'admin_auth') err.innerHTML = '<div class="msg err" role="alert">' + esc(errMsg(e)) + '</div>'; });
 };
+function admRenderSections(h){
+  const secs = Adm.cache.sections;
+  h.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الأقسام</h2><span class="row"><button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button><button class="btn pri sm" type="button" data-act="adm-sec-new">➕ قسم جديد</button></span></div>' +
+    (secs.length ? secs.map(s => {
+      const n = Adm.cache.exams.filter(e => e.section === s.id).length;
+      return '<article class="adm-card' + (s.hidden ? ' draft' : '') + '"><h3>' + (s.icon ? esc(s.icon) + ' ' : '') + esc(s.title) + '</h3>' +
+        (s.desc ? '<div class="meta">' + esc(s.desc) + '</div>' : '') +
+        '<div class="tags"><span class="tag ' + (s.hidden ? 'mut' : 'ok') + '">' + (s.hidden ? '🙈 مخفي' : '👁 ظاهر') + '</span><span class="tag">' + n + ' امتحان</span>' +
+        '<span class="tag">الترتيب: ' + (s.order < 100000 ? s.order : 'تلقائي') + '</span><span class="tag ltr">' + esc(s.id) + '</span></div>' +
+        '<div class="row"><button class="btn sm" type="button" data-act="adm-sec-edit" data-id="' + esc(s.id) + '">✏️ تعديل</button></div></article>';
+    }).join('') : '<div class="empty">لا توجد أقسام. أضف قسماً جديداً.</div>');
+}
 Adm.addTab({ id: 'sections', title: '🗂 الأقسام', order: 30, render(ctx){
   const h = ctx.host;
+  if (!ctx.force && Adm._secsLoaded) { admRenderSections(h); return; }
+  if (!ctx.force) h.innerHTML = '<div class="sk"></div><div class="sk"></div>';
   aPost('exams').then(d => {
     if (!admLive(ctx)) return;
     Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || [];
-    const secs = Adm.cache.sections;
-    h.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الأقسام</h2><button class="btn pri sm" type="button" data-act="adm-sec-new">➕ قسم جديد</button></div>' +
-      (secs.length ? secs.map(s => {
-        const n = Adm.cache.exams.filter(e => e.section === s.id).length;
-        return '<article class="adm-card' + (s.hidden ? ' draft' : '') + '"><h3>' + (s.icon ? esc(s.icon) + ' ' : '') + esc(s.title) + '</h3>' +
-          (s.desc ? '<div class="meta">' + esc(s.desc) + '</div>' : '') +
-          '<div class="tags"><span class="tag ' + (s.hidden ? 'mut' : 'ok') + '">' + (s.hidden ? '🙈 مخفي' : '👁 ظاهر') + '</span><span class="tag">' + n + ' امتحان</span>' +
-          '<span class="tag">الترتيب: ' + (s.order < 100000 ? s.order : 'تلقائي') + '</span><span class="tag ltr">' + esc(s.id) + '</span></div>' +
-          '<div class="row"><button class="btn sm" type="button" data-act="adm-sec-edit" data-id="' + esc(s.id) + '">✏️ تعديل</button></div></article>';
-      }).join('') : '<div class="empty">لا توجد أقسام. أضف قسماً جديداً.</div>');
+    Adm._examsLoaded = true; Adm._secsLoaded = true;
+    admRenderSections(h);
   }).catch(e => { if (admLive(ctx)) h.innerHTML = errBlock(e, 'adm-reload'); });
 } });
 
@@ -2533,23 +2636,28 @@ function admExamCard(e){
     '<button class="btn sm gold" type="button" data-act="adm-exam-results" data-id="' + id + '">📊 النتائج</button>' +
     '<button class="btn sm" type="button" data-act="adm-exam-deleted" data-id="' + id + '">🗑 الأسئلة المحذوفة</button></div></article>';
 }
+function admRenderExams(h){
+  const exams = Adm.cache.exams, secs = Adm.cache.sections, known = {};
+  secs.forEach(s => { known[s.id] = 1; });
+  let body = '';
+  secs.forEach(s => {
+    const list = exams.filter(e => e.section === s.id);
+    if (list.length) body += '<div class="adm-sech"><h2>' + (s.icon ? esc(s.icon) + ' ' : '') + esc(s.title) + (s.hidden ? ' <span class="tag mut">مخفي</span>' : '') + '</h2></div>' + list.map(admExamCard).join('');
+  });
+  const orphan = exams.filter(e => !known[e.section]);
+  if (orphan.length) body += '<div class="adm-sech"><h2>قسم غير معرّف (يُعرض في القسم الافتراضي)</h2></div>' + orphan.map(admExamCard).join('');
+  h.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الامتحانات والمسابقات</h2><span class="row"><button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button><button class="btn pri sm" type="button" data-act="adm-exam-new">➕ امتحان جديد</button></span></div>' +
+    (body || '<div class="empty">لا توجد امتحانات بعد.</div>');
+}
 Adm.addTab({ id: 'exams', title: '📝 الامتحانات', order: 20, render(ctx){
   const h = ctx.host;
+  if (!ctx.force && Adm._examsLoaded) { admRenderExams(h); return; }
+  if (!ctx.force) h.innerHTML = '<div class="sk"></div><div class="sk"></div>';
   aPost('exams').then(d => {
     if (!admLive(ctx)) return;
-    const exams = d.exams || [], secs = d.sections || [];
-    Adm.cache.exams = exams; Adm.cache.sections = secs;
-    const known = {};
-    secs.forEach(s => { known[s.id] = 1; });
-    let body = '';
-    secs.forEach(s => {
-      const list = exams.filter(e => e.section === s.id);
-      if (list.length) body += '<div class="adm-sech"><h2>' + (s.icon ? esc(s.icon) + ' ' : '') + esc(s.title) + (s.hidden ? ' <span class="tag mut">مخفي</span>' : '') + '</h2></div>' + list.map(admExamCard).join('');
-    });
-    const orphan = exams.filter(e => !known[e.section]);
-    if (orphan.length) body += '<div class="adm-sech"><h2>قسم غير معرّف (يُعرض في القسم الافتراضي)</h2></div>' + orphan.map(admExamCard).join('');
-    h.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الامتحانات والمسابقات</h2><button class="btn pri sm" type="button" data-act="adm-exam-new">➕ امتحان جديد</button></div>' +
-      (body || '<div class="empty">لا توجد امتحانات بعد.</div>');
+    Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || [];
+    Adm._examsLoaded = true; Adm._secsLoaded = true;
+    admRenderExams(h);
   }).catch(e => { if (admLive(ctx)) h.innerHTML = errBlock(e, 'adm-reload'); });
 } });
 
@@ -2560,7 +2668,7 @@ Act['adm-exam-results'] = b => Adm.go('results', { id: b.dataset.id });
 Act['adm-exam-deleted'] = b => Adm.go('deleted', { id: b.dataset.id });
 Act['adm-exam-status'] = b => {
   const id = b.dataset.id, st = b.dataset.s;
-  const run = () => aPost('setStatus', { id: id, status: st }).then(() => { toast(st === 'published' ? 'تم النشر ✓' : 'تحوّل إلى مسودة ✓'); Adm.reload(); })
+  const run = () => aPost('setStatus', { id: id, status: st }).then(() => { Adm.invExams(id); toast(st === 'published' ? 'تم النشر ✓' : 'تحوّل إلى مسودة ✓'); Adm.reload(true); })
     .catch(e => { if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّر تغيير الحالة' }); });
   if (st === 'draft') UI.confirm('سيختفي الامتحان من الرئيسية ولن يستطيع أحد فتحه عبر رابطه حتى تعيد نشره. متابعة؟', { title: 'تحويل لمسودة', ok: 'تحويل لمسودة' }).then(ok => { if (ok) run(); });
   else run();
@@ -2573,14 +2681,16 @@ Act['adm-exam-close'] = b => {
     { title: closing ? 'إغلاق المسابقة الآن' : 'إعادة فتح المسابقة', ok: closing ? 'نعم، أغلق' : 'نعم، أعد الفتح', danger: closing }).then(ok => {
     if (!ok) return;
     aPost('closeExam', { id: id, closed: closing }).then(r => {
+      Adm.invExams(id);
       toast(closing ? 'تم الإغلاق ✓' : 'تمت إعادة الفتح ✓');
       if (closing && r.finalized) UI.alert('أُنهيت ' + (+r.finalized) + ' محاولة جارية تلقائياً.', { title: 'تم الإغلاق' });
-      Adm.reload();
+      Adm.reload(true);
     }).catch(e => { if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّرت العملية' }); });
   });
 };
 function admRegrade(id, after){
   return aPost('regrade', { id: id }).then(r => {
+    delete Adm._resCache[id]; Adm._dash = null;
     UI.alert('حُدِّث <b>' + (+r.updated || 0) + '</b> صفاً، وتغيّرت درجة <b>' + (+r.changed || 0) + '</b> متسابق.', { title: '✅ اكتملت إعادة التصحيح', html: true });
     if (after) after();
   }).catch(e => { if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّرت إعادة التصحيح' }); });
@@ -2706,9 +2816,10 @@ function doSaveExam(body, confirm){
   edBusy(true);
   aPost('saveExam', b).then(res => {
     edBusy(false); Adm.edDirty = false;
+    Adm.invExams(res.id || b.id);
     if (Adm.edM) Adm.edM.close();
     showSaved(res);
-    if (Adm.tab === 'exams') Adm.reload();
+    if (Adm.tab === 'exams') Adm.reload(true);
   }).catch(e => {
     edBusy(false);
     if (e.code === 'admin_auth') return;
@@ -2751,12 +2862,12 @@ Act['adm-sv-regrade'] = b => {
    ========================================================================== */
 
 const admErrAlert = (e, title) => { if (e && e.code !== 'admin_auth') UI.alert(errMsg(e), { title: title || 'تعذّرت العملية' }); };
-const admSelectExam = (id, cur) => '<select id="' + id + '" aria-label="اختيار الامتحان">' +
+const admSelectExam = (id, cur) => '<select id="' + id + '" class="adm-sel" aria-label="اختيار الامتحان">' +
   '<option value="">— اختر الامتحان —</option>' + Adm.cache.exams.map(e => '<option value="' + esc(e.id) + '"' + (e.id === cur ? ' selected' : '') + '>' +
     esc(e.title) + ' (' + esc(e.id) + ')</option>').join('') + '</select>';
 function admEnsureExams(){
   return Adm.cache.exams.length ? Promise.resolve() :
-    aPost('exams').then(d => { Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || []; });
+    aPost('exams').then(d => { Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || []; Adm._examsLoaded = true; Adm._secsLoaded = true; });
 }
 
 /* ================= تبويب: طلبات الأجهزة ================= */
@@ -2769,15 +2880,19 @@ function admReqCard(r){
     '<div class="row"><button class="btn sm pri" type="button" data-act="adm-rq-ok" data-r="' + esc(r.reqId) + '">✅ قبول</button>' +
     '<button class="btn sm warn" type="button" data-act="adm-rq-no" data-r="' + esc(r.reqId) + '">⛔ رفض</button></div></article>';
 }
+function admRenderReqs(list){
+  if ($('rqN')) $('rqN').textContent = list.length;
+  if ($('rqList')) $('rqList').innerHTML = list.length ? list.map(admReqCard).join('') : '<div class="empty">لا توجد طلبات معلّقة.</div>';
+}
 Adm.addTab({ id: 'requests', title: '📱 طلبات الأجهزة', order: 40, render(ctx){
   const h = ctx.host;
   h.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">طلبات ربط الأجهزة <span id="rqN" class="tag"></span></h2>' +
     '<button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button></div><div id="rqList"><div class="sk"></div></div>';
+  if (!ctx.force && Adm._reqsLoaded) { admRenderReqs(Adm._reqs || []); return; }
   aPost('requests').then(d => {
     if (!admLive(ctx)) return;
-    const list = d.requests || [];
-    $('rqN').textContent = list.length;
-    $('rqList').innerHTML = list.length ? list.map(admReqCard).join('') : '<div class="empty">لا توجد طلبات معلّقة.</div>';
+    Adm._reqs = d.requests || []; Adm._reqsLoaded = true;
+    admRenderReqs(Adm._reqs);
   }).catch(e => { if (admLive(ctx)) $('rqList').innerHTML = errBlock(e, 'adm-reload'); });
 } });
 function admRqDecide(b, op){
@@ -2789,6 +2904,8 @@ function admRqDecide(b, op){
     b.disabled = true;
     aPost(op, { reqId: reqId }).then(() => {
       toast(ok ? 'تم قبول الجهاز ✓' : 'تم رفض الطلب ✓');
+      if (Array.isArray(Adm._reqs)) Adm._reqs = Adm._reqs.filter(x => x.reqId !== reqId);
+      Adm._dash = null;
       const card = $('rq_' + reqId);
       if (card) card.remove();
       const n = document.querySelectorAll('#rqList .adm-card').length;
@@ -2820,9 +2937,9 @@ function admStuCard(s){
 function admStuRender(){
   const host = $('stList'), inp = $('stQ');
   if (!host) return;
-  const q = (inp ? inp.value : '').trim().toLowerCase();
+  const q = normAr(inp ? inp.value : '');
   const list = q
-    ? Adm.stuList.filter(s => (s.name || '').toLowerCase().includes(q) || (s.pid || '').toLowerCase().includes(q))
+    ? Adm.stuList.filter(s => normAr(s.name).includes(q) || String(s.pid || '').toLowerCase().includes(q))
     : Adm.stuList;
   const cnt = $('stCnt');
   if (cnt) cnt.textContent = 'المعروض: ' + list.length + ' من ' + Adm.stuList.length;
@@ -2845,12 +2962,12 @@ function admStuLoad(force){
 }
 Adm.addTab({ id: 'students', title: '👥 الطلاب', order: 50, render(ctx){
   ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الطلاب</h2><button class="btn sm" type="button" id="stReload">🔄 تحديث</button></div>' +
-    '<div class="row" style="margin:8px 0"><input id="stQ" type="search" maxlength="60" placeholder="اكتب اسماً أو معرّفاً للفلترة الفورية..." style="flex:1;min-width:180px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:1rem"></div>' +
+    '<div class="row" style="margin:8px 0"><input id="stQ" class="adm-inp" type="search" maxlength="60" placeholder="اكتب اسماً أو معرّفاً للفلترة الفورية..."></div>' +
     '<div id="stCnt" class="small muted" style="margin-bottom:6px"></div><div id="stErr"></div><div id="stList"></div>';
   if (Adm.stuQ) $('stQ').value = Adm.stuQ;
   $('stQ').addEventListener('input', function(){ Adm.stuQ = this.value; admStuRender(); });
   $('stReload').addEventListener('click', function(){ admStuLoad(true); });
-  admStuLoad(false);
+  admStuLoad(!!ctx.force);
 } });
 Forms['adm-stu-q'] = function(){ admStuRender(); };
 const admStuName = pid => (Adm.stuList.find(s => s.pid === pid) || {}).name || pid;
@@ -2860,7 +2977,12 @@ Act['adm-st-block'] = b => {
   UI.confirm(blocking ? 'سيُحظر «' + admStuName(pid) + '» من الدخول واستخدام حسابه. حظر الطالب؟' : 'سيُسمح لـ «' + admStuName(pid) + '» بالدخول من جديد. فك الحظر؟',
     { title: blocking ? 'حظر طالب' : 'فك الحظر', ok: blocking ? 'نعم، احظر' : 'نعم، فك الحظر', danger: blocking }).then(y => {
     if (!y) return;
-    aPost('block', { pid: pid, blocked: blocking }).then(() => { toast(blocking ? 'تم الحظر ✓' : 'تم فك الحظر ✓'); admStuRefresh(); }).catch(e => admErrAlert(e));
+    aPost('block', { pid: pid, blocked: blocking }).then(() => {
+      const stu = Adm.stuList.find(s => s.pid === pid);
+      if (stu) stu.status = blocking ? 'blocked' : 'active';
+      toast(blocking ? 'تم الحظر ✓' : 'تم فك الحظر ✓');
+      if (Adm.tab === 'students') admStuRender();
+    }).catch(e => admErrAlert(e));
   });
 };
 Act['adm-st-reset'] = b => {
@@ -2912,47 +3034,62 @@ Act['adm-dv-all'] = b => admRevoke({ pid: b.dataset.p, all: true }, 'ستُلغ�
 
 /* ================= تبويب: جدول النتائج الكامل (للأدمن فقط — يعرض الهواتف) ================= */
 Adm.res = null;
+function fmtAdmAcc(v){
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '—';
+  return /^\d+(?:\.\d+)?$/.test(s) ? s + '%' : s;
+}
 function admResTable(){
-  const d = Adm.res, f = (($('rsF') || {}).value || '').trim().toLowerCase(), box = $('rsTbl');
+  const d = Adm.res, f = normAr(($('rsF') || {}).value || ''), box = $('rsTbl');
   if (!d || !box) return;
-  const st = { done: 'مكتمل', progress: 'جارٍ' };
-  const rows = d.rows.filter(r => !f || (r.name + ' ' + r.phone + ' ' + (st[r.status] || r.status)).toLowerCase().indexOf(f) >= 0);
+  const st = { done: 'مكتمل', progress: 'جار' };
+  const rows = d.rows.filter(r => !f || normAr(r.name + ' ' + (r.phone || '') + ' ' + (st[r.status] || r.status)).includes(f));
   box.innerHTML = '<div class="small muted" style="margin:6px 0">المعروض: ' + rows.length + ' من ' + d.rows.length + '</div>' +
     (rows.length ? '<div class="lb-wrap"><table class="adm-tbl"><thead><tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>الدرجة</th><th>النسبة</th><th>المجاب</th><th>الحالة</th><th>البداية</th><th>النهاية</th><th>المدة</th></tr></thead><tbody>' +
       rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + (r.legacy ? ' <span class="tag mut">قديم</span>' : '') + '</td><td class="ltr">' + esc(r.phone || '—') + '</td>' +
-        '<td class="ltr"><b>' + (+r.score || 0) + '</b> / ' + (+d.total || 0) + '</td><td class="ltr">' + esc(r.acc) + '</td><td class="ltr">' + (+r.answered || 0) + '</td>' +
+        '<td class="ltr"><b>' + (+r.score || 0) + '</b> / ' + (+d.total || 0) + '</td><td class="ltr">' + esc(fmtAdmAcc(r.acc)) + '</td><td class="ltr">' + (+r.answered || 0) + '</td>' +
         '<td>' + (r.status === 'done' ? '<span class="tag ok">مكتمل</span>' : '<span class="tag mut">جارٍ</span>') + '</td>' +
-        '<td class="small">' + esc(r.startTime).replace(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})\s*-\s*(\d{1,2}:\d{2}:\d{2})\s*([صم])/g, '<span class="ltr">$1</span> · <span class="ltr">$2</span> $3') + '</td><td class="small">' + esc(r.endTime).replace(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})\s*-\s*(\d{1,2}:\d{2}:\d{2})\s*([صم])/g, '<span class="ltr">$1</span> · <span class="ltr">$2</span> $3') + '</td><td class="small">' + esc(r.duration) + '</td></tr>').join('') +      '</tbody></table></div>' : '<div class="empty">لا توجد محاولات مطابقة.</div>');
+        '<td class="small">' + fmtAdmDt(r.startTime) + '</td><td class="small">' + fmtAdmDt(r.endTime) + '</td><td class="small">' + esc(r.duration || '—') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا توجد محاولات مطابقة.</div>');
 }
-function admLoadResults(id, ctx){
+function admRenderResultsBody(d){
   const box = $('rsBody');
+  if (!box) return;
+  Adm.res = d;
+  box.innerHTML = '<div class="adm-grid"><div class="adm-stat"><b>' + d.rows.length + '</b><span>المحاولات' + (d.truncated ? ' (أول 2000)' : '') + '</span></div>' +
+    '<div class="adm-stat"><b>' + (+d.done || 0) + '</b><span>مكتملة</span></div><div class="adm-stat"><b>' + (+d.progress || 0) + '</b><span>جارية</span></div>' +
+    '<div class="adm-stat"><b>' + (+d.total || 0) + '</b><span>عدد الأسئلة</span></div></div>' +
+    '<div class="msg warn small">🔒 هذا الجدول يتضمن أرقام الهواتف، وهو خاص بلوحة الأدمن ولا يُعرض للطلاب.</div>' +
+    '<input id="rsF" class="adm-inp" type="search" placeholder="تصفية بالاسم أو الهاتف أو الحالة (مكتمل / جارٍ)" style="margin-top:8px">' +
+    '<div id="rsTbl"></div>';
+  admResTable();
+}
+function admLoadResults(id, force){
+  const box = $('rsBody');
+  if (!box) return;
   if (!id) { box.innerHTML = '<div class="empty">اختر امتحاناً لعرض نتائجه.</div>'; return; }
+  if (!force && Adm._resCache[id]) { admRenderResultsBody(Adm._resCache[id]); return; }
   box.innerHTML = '<div class="sk"></div><div class="sk"></div>';
   aPost('examResults', { id: id }).then(d => {
+    Adm._resCache[id] = d;
     if (!$('rsBody') || ($('rsSel') && $('rsSel').value !== id)) return;
-    Adm.res = d;
-    box.innerHTML = '<div class="adm-grid"><div class="adm-stat"><b>' + d.rows.length + '</b><span>المحاولات' + (d.truncated ? ' (أول 2000)' : '') + '</span></div>' +
-      '<div class="adm-stat"><b>' + (+d.done || 0) + '</b><span>مكتملة</span></div><div class="adm-stat"><b>' + (+d.progress || 0) + '</b><span>جارية</span></div>' +
-      '<div class="adm-stat"><b>' + (+d.total || 0) + '</b><span>عدد الأسئلة</span></div></div>' +
-      '<div class="msg warn small">🔒 هذا الجدول يتضمن أرقام الهواتف، وهو خاص بلوحة الأدمن ولا يُعرض للطلاب.</div>' +
-      '<input id="rsF" type="search" placeholder="تصفية بالاسم أو الهاتف أو الحالة (مكتمل / جارٍ)" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:1rem;margin-top:8px">' +
-      '<div id="rsTbl"></div>';
-    admResTable();
+    admRenderResultsBody(d);
   }).catch(e => { if ($('rsBody')) box.innerHTML = errBlock(e, 'adm-reload'); });
 }
 Adm.addTab({ id: 'results', title: '📊 النتائج', order: 60, render(ctx){
-  admEnsureExams().then(() => {
+  const draw = () => {
     if (!admLive(ctx)) return;
     const id = (ctx.params && ctx.params.id) || '';
     ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">جدول النتائج</h2><button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button></div>' +
       '<div class="fld" style="margin:8px 0">' + admSelectExam('rsSel', id) + '</div><div id="rsBody"></div>';
-    admLoadResults(id, ctx);
-  }).catch(e => { if (admLive(ctx)) ctx.host.innerHTML = errBlock(e, 'adm-reload'); });
+    admLoadResults(id, !!ctx.force);
+  };
+  if (Adm.cache.exams.length) draw();
+  else admEnsureExams().then(draw).catch(e => { if (admLive(ctx)) ctx.host.innerHTML = errBlock(e, 'adm-reload'); });
 } });
 document.addEventListener('change', e => {
-  if (e.target && e.target.id === 'rsSel') { Adm.params = { id: e.target.value }; admLoadResults(e.target.value); }
-  if (e.target && e.target.id === 'dlSel') { Adm.params = { id: e.target.value }; admLoadDeleted(e.target.value); }
-  if (e.target && e.target.id === 'rcLim') { Adm.params = { limit: e.target.value }; Adm.reload(); }
+  if (e.target && e.target.id === 'rsSel') { Adm.params = { id: e.target.value }; admLoadResults(e.target.value, false); }
+  if (e.target && e.target.id === 'dlSel') { Adm.params = { id: e.target.value }; admLoadDeleted(e.target.value, false); }
+  if (e.target && e.target.id === 'rcLim') { Adm.params = { limit: e.target.value }; Adm.show('recent', Adm.params, false); }
 });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'rsF') admResTable(); });
 
@@ -2966,24 +3103,34 @@ function admDelCard(q, id){
     (q.note ? '<div class="meta">الشرح: ' + esc(q.note) + '</div>' : '') +
     '<div class="row"><button class="btn sm pri" type="button" data-act="adm-q-restore" data-id="' + esc(id) + '" data-q="' + esc(q.qid) + '">♻️ استرجاع</button></div></article>';
 }
-function admLoadDeleted(id){
+function admRenderDeletedBody(d){
   const box = $('dlBody');
+  if (!box) return;
+  const qs = d.questions || [];
+  box.innerHTML = qs.length ? '<div class="small muted">' + qs.length + ' سؤال محذوف (علامة حذف فقط، لم يُمسح شيء).</div>' + qs.map(q => admDelCard(q, d.id)).join('') : '<div class="empty">لا توجد أسئلة محذوفة في هذا الامتحان.</div>';
+}
+function admLoadDeleted(id, force){
+  const box = $('dlBody');
+  if (!box) return;
   if (!id) { box.innerHTML = '<div class="empty">اختر امتحاناً لعرض أسئلته المحذوفة.</div>'; return; }
+  if (!force && Adm._delCache[id]) { admRenderDeletedBody(Adm._delCache[id]); return; }
   box.innerHTML = '<div class="sk"></div>';
   aPost('deletedQuestions', { id: id }).then(d => {
+    Adm._delCache[id] = d;
     if (!$('dlBody') || ($('dlSel') && $('dlSel').value !== id)) return;
-    const qs = d.questions || [];
-    box.innerHTML = qs.length ? '<div class="small muted">' + qs.length + ' سؤال محذوف (علامة حذف فقط، لم يُمسح شيء).</div>' + qs.map(q => admDelCard(q, d.id)).join('') : '<div class="empty">لا توجد أسئلة محذوفة في هذا الامتحان.</div>';
+    admRenderDeletedBody(d);
   }).catch(e => { if ($('dlBody')) box.innerHTML = errBlock(e, 'adm-reload'); });
 }
 Adm.addTab({ id: 'deleted', title: '🗑 الأسئلة المحذوفة', order: 70, render(ctx){
-  admEnsureExams().then(() => {
+  const draw = () => {
     if (!admLive(ctx)) return;
     const id = (ctx.params && ctx.params.id) || '';
     ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">الأسئلة المحذوفة</h2><button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button></div>' +
       '<div class="fld" style="margin:8px 0">' + admSelectExam('dlSel', id) + '</div><div id="dlBody"></div>';
-    admLoadDeleted(id);
-  }).catch(e => { if (admLive(ctx)) ctx.host.innerHTML = errBlock(e, 'adm-reload'); });
+    admLoadDeleted(id, !!ctx.force);
+  };
+  if (Adm.cache.exams.length) draw();
+  else admEnsureExams().then(draw).catch(e => { if (admLive(ctx)) ctx.host.innerHTML = errBlock(e, 'adm-reload'); });
 } });
 Act['adm-q-restore'] = b => {
   const id = b.dataset.id, qid = b.dataset.q;
@@ -2991,8 +3138,9 @@ Act['adm-q-restore'] = b => {
     if (!y) return;
     b.disabled = true;
     aPost('restoreQuestion', { id: id, qid: qid }).then(r => {
+      Adm.invExams(id);
       toast('تم استرجاع السؤال ✓');
-      const done = () => { if (Adm.tab === 'deleted') admLoadDeleted(id); };
+      const done = () => { if (Adm.tab === 'deleted') admLoadDeleted(id, true); };
       if (r.suggestRegrade) {
         UI.confirm('تم استرجاع السؤال، ولهذا الامتحان الرسمي ' + (+r.attempts || 0) + ' محاولة مسجّلة تغيّر إجمالي أسئلتها. يُنصح بإعادة التصحيح الآن لتتطابق الدرجات. تشغيلها الآن؟',
           { title: 'إعادة التصحيح مقترحة', ok: '🔁 شغّل إعادة التصحيح' }).then(go => { if (go) admRegrade(id, done); else done(); });
@@ -3006,19 +3154,25 @@ Act['adm-q-restore'] = b => {
 };
 
 /* ================= تبويب: النشاط الأخير ================= */
+function admRenderRecent(list){
+  const b = $('rcBody');
+  if (!b) return;
+  b.innerHTML = list.length ? '<div class="lb-wrap"><table class="adm-tbl"><thead><tr><th>المتسابق</th><th>الامتحان</th><th>النوع</th><th>الدرجة</th><th>المجاب</th><th>الحالة</th><th>الوقت (القاهرة)</th></tr></thead><tbody>' +
+    list.map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.title) + '</td><td>' + (r.kind === 'official' ? 'رسمي' : 'تدريبي') + '</td>' +
+      '<td class="ltr">' + (+r.score || 0) + '</td><td class="ltr">' + (+r.answered || 0) + '</td><td>' + (r.done ? '✅ مكتمل' : '⏳ جارٍ') + '</td>' +
+      '<td class="small">' + (r.atMs ? fmtAdmDt(fmtMs(r.atMs, true)) : '—') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا توجد محاولات بعد.</div>';
+}
 Adm.addTab({ id: 'recent', title: '🕘 النشاط', order: 80, render(ctx){
   const lim = String((ctx.params && ctx.params.limit) || '20');
   ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">آخر المحاولات</h2><span class="row">' +
-    '<select id="rcLim" aria-label="العدد" style="padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg)">' +
+    '<select id="rcLim" aria-label="العدد">' +
     ['20', '50', '100'].map(n => '<option value="' + n + '"' + (n === lim ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
     '<button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button></span></div><div id="rcBody"><div class="sk"></div></div>';
+  if (!ctx.force && Adm._recCache[lim]) { admRenderRecent(Adm._recCache[lim]); return; }
   aPost('recent', { limit: +lim }).then(d => {
     if (!admLive(ctx)) return;
-    const list = d.recent || [];
-    $('rcBody').innerHTML = list.length ? '<div class="lb-wrap"><table class="adm-tbl"><thead><tr><th>المتسابق</th><th>الامتحان</th><th>النوع</th><th>الدرجة</th><th>المجاب</th><th>الحالة</th><th>الوقت (القاهرة)</th></tr></thead><tbody>' +
-      list.map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.title) + '</td><td>' + (r.kind === 'official' ? 'رسمي' : 'تدريبي') + '</td>' +
-        '<td class="ltr">' + (+r.score || 0) + '</td><td class="ltr">' + (+r.answered || 0) + '</td><td>' + (r.done ? '✅ مكتمل' : '⏳ جارٍ') + '</td>' +
-        '<td class="small ltr">' + esc(r.atMs ? fmtMs(r.atMs, true) : '—') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا توجد محاولات بعد.</div>';
+    Adm._recCache[lim] = d.recent || [];
+    admRenderRecent(Adm._recCache[lim]);
   }).catch(e => { if (admLive(ctx)) $('rcBody').innerHTML = errBlock(e, 'adm-reload'); });
 } });
 
