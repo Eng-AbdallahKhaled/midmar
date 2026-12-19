@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مِضْمَار</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="منصة مِضْمَار | المسابقات والامتحانات">
+<meta property="og:description" content="شارك في مسابقات واختبارات منصة مِضْمَار التفاعلية وتابع ترتيبك في لوحة الشرف.">
+<meta property="og:url" content="https://eng-abdallahkhaled.github.io/midmar/">
+<meta property="og:image" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="منصة مِضْمَار للمسابقات والامتحانات التفاعلية: سجّل دخولك، اختر مسابقتك، وتابع نتيجتك وترتيبك.">
 <meta name="theme-color" content="#0f4233">
 
@@ -162,13 +173,12 @@ td.ltr, th.ltr {
 .ex .mode{margin-top:8px;font-size:.84rem;color:var(--muted);line-height:1.65}
 .ex .when{margin-top:6px;font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:1px}
 .ex .when b{color:var(--ink)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.tag{font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--pri);line-height:1.6;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
+.tag{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--pri);line-height:1.2;white-space:nowrap;vertical-align:middle}
 .tag.gold{background:var(--gold-soft);color:var(--gold-ink)}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}
 .tag.bad{background:var(--bad-bg);color:var(--bad)}
 .tag.mut{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
-
 /* ================= النوافذ المنبثقة وقفل تمرير الخلفية ================= */
 html.ov-open,body.ov-open{overflow:hidden;overscroll-behavior:none}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px);overscroll-behavior:contain}
@@ -738,7 +748,7 @@ window.addEventListener('hashchange', () => Router.render());
 function renderTopbar(){
   const s = Session.get(), r = Router.cur || { name: 'home' };
   $('tbIn').innerHTML =
-    '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '">✦ مِضْمَار</a>' +
+    '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '"><img src="logo.jpg" alt="مضمار" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-left:6px;object-fit:cover;"> مِضْمَار</a>' +
     (r.name === 'admin' ? '' :
       (s ? '<button class="tb-btn user" type="button" data-act="acct" aria-label="حسابي">👤 ' + esc(s.name) + '</button>'
          : '<button class="tb-btn" type="button" data-act="login">🔐 دخول</button>')) +
