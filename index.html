@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مِضْمَار</title>
-<link rel="icon" type="image/jpeg" href="logo.jpg">
-<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="apple-touch-icon" href="logo.webp">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="منصة مِضْمَار | المسابقات والامتحانات">
 <meta property="og:description" content="شارك في مسابقات واختبارات منصة مِضْمَار التفاعلية وتابع ترتيبك في لوحة الشرف.">
 <meta property="og:url" content="https://eng-abdallahkhaled.github.io/midmar/">
-<meta property="og:image" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpg">
+<meta property="og:image" content="https://eng-abdallahkhaled.github.io/midmar/cover.jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -748,7 +748,7 @@ window.addEventListener('hashchange', () => Router.render());
 function renderTopbar(){
   const s = Session.get(), r = Router.cur || { name: 'home' };
   $('tbIn').innerHTML =
-    '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '"><img src="logo.jpg" alt="مضمار" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-left:6px;object-fit:cover;"> مِضْمَار</a>' +
+    '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '"><img src="logo.webp" alt="مضمار" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-left:6px;object-fit:cover;"> مِضْمَار</a>' +
     (r.name === 'admin' ? '' :
       (s ? '<button class="tb-btn user" type="button" data-act="acct" aria-label="حسابي">👤 ' + esc(s.name) + '</button>'
          : '<button class="tb-btn" type="button" data-act="login">🔐 دخول</button>')) +
