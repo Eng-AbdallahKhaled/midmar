@@ -2377,6 +2377,11 @@ Act['cert-print'] = () => { window.print(); };
     '.adm-samp{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:.88rem}',
     '.adm-samp li.ok{color:var(--ok);font-weight:800}',
     '.adm-samp ul{margin:4px 0 0;padding-inline-start:20px}',
+    '.ed-imp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}',
+    '.ed-imp-bar .hint{margin:0;flex:1;min-width:180px}',
+    '.ed-imp-prev{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 10px;max-height:170px;overflow:auto;font-size:.82rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-family:"Cairo","Segoe UI",Tahoma,monospace;color:var(--ink)}',
+    '.btn.ed-rep{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}',
+    '.btn.ed-rep:hover:not(:disabled){background:var(--bad);color:#fff;border-color:var(--bad)}',
     '@media (max-width:640px){.adm-form{grid-template-columns:1fr}}'
   ].join('\n');
   document.head.appendChild(s);
@@ -2384,7 +2389,7 @@ Act['cert-print'] = () => { window.print(); };
 
 /* ================= هيكل اللوحة وسجل التبويبات ================= */
 const Adm = {
-  tab: 'dash', params: {}, seq: 0, tabs: {}, edM: null, edId: '', edQ0: '', edDirty: false, saving: false,
+  tab: 'dash', params: {}, seq: 0, tabs: {}, edM: null, edId: '', edQ0: '', edAttempts: 0, edDirty: false, saving: false,
   cache: { exams: [], sections: [] },
   _dash: null, _dashSrv: null, _examsLoaded: false, _secsLoaded: false,
   _reqs: null, _reqsLoaded: false, _resCache: {}, _delCache: {}, _recCache: {},
@@ -2726,6 +2731,11 @@ function edHTML(m, isNew){
     '<div class="fld full"><label class="chk"><input id="edCert" type="checkbox"' + (m.cert !== false ? ' checked' : '') + '> 🎓 تفعيل الشهادة (لمن حقق 85% فأكثر)</label></div>' +
     '<div class="fld full"><label for="edSource">سطر المصدر</label><input id="edSource" type="text" maxlength="300" value="' + esc(m.source) + '"></div>' +
     '<div class="fld full"><label for="edQ">الأسئلة' + (isNew ? '' : ' (اترك النص كما هو إن لم تُرد تعديل الأسئلة)') + '</label>' + edQuestionHelp(isNew) +
+    '<div class="ed-imp-bar">' +
+    '<input type="file" id="edQFile" accept=".txt,text/plain" hidden>' +
+    '<button class="btn sm" type="button" data-act="adm-q-import">📂 استيراد ملف .txt</button>' +
+    '<span class="hint">يدعم ملفات .txt (UTF-8 / Windows-1256) مع خيار الإضافة أو الاستبدال.</span>' +
+    '</div>' +
     '<textarea id="edQ" dir="auto" spellcheck="false" placeholder="س: نص السؤال&#10;- خيار&#10;* الخيار الصحيح&#10;ش: شرح">' + esc(m.questionsText) + '</textarea></div>' +
     '<div class="full" id="edPrev"></div>' +
     '<div class="full row"><button class="btn" type="button" data-act="adm-preview">🔍 فحص الأسئلة</button>' +
@@ -2736,7 +2746,7 @@ const admBlank = () => ({ id: '', title: '', subtitle: '', section: (Adm.cache.s
 function admOpenEditor(id){
   const open = m => {
     const isNew = !id;
-    Adm.edId = isNew ? '' : m.id; Adm.edQ0 = m.questionsText || ''; Adm.edDirty = false; Adm.saving = false;
+    Adm.edId = isNew ? '' : m.id; Adm.edQ0 = m.questionsText || ''; Adm.edAttempts = +m.attempts || 0; Adm.edDirty = false; Adm.saving = false;
     const modal = UI.modal(edHTML(m, isNew), { cls: 'lg', label: 'محرر الامتحان', dismiss: false });
     Adm.edM = modal;
     modal.onclose = () => { if (Adm.edM === modal) Adm.edM = null; };
@@ -2796,6 +2806,182 @@ Act['adm-preview'] = b => {
   aPost('preview', body).then(d => { if (Adm.edM) box.innerHTML = prevHTML(d); })
     .catch(e => { if (e.code !== 'admin_auth') box.innerHTML = '<div class="msg err">' + esc(errMsg(e)) + '</div>'; });
 };
+  
+/* ================= استيراد الأسئلة من ملف .txt ================= */
+const ED_MAX_TXT = 2 * 1024 * 1024;
+const ED_Q_RE = /^\s*س(?:\s*\[([^\]]*)\])?\s*:/gm;
+
+function edCleanTxt(raw){
+ return String(raw == null ? '' : raw)
+  .replace(/^\uFEFF/, '')
+  .replace(/\r\n/g, '\n')
+  .replace(/\r/g, '\n');
+}
+function edInspectQ(text){
+ const re = new RegExp(ED_Q_RE.source, 'gm');
+ let count = 0, m;
+ const qids = [];
+ while ((m = re.exec(text)) !== null) {
+  count++;
+  const id = (m[1] || '').trim();
+  if (id) qids.push(id);
+ }
+ return { count: count, qids: qids };
+}
+function edReadTxt(file){
+ return file.arrayBuffer().then(buf => {
+  try {
+   return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), enc: 'UTF-8' };
+  } catch (e) {
+   try {
+    return { text: new TextDecoder('windows-1256').decode(buf), enc: 'Windows-1256' };
+   } catch (e2) {
+    return { text: new TextDecoder('utf-8').decode(buf), enc: 'UTF-8' };
+   }
+  }
+ });
+}
+function edApplyImport(mode, incoming, fileName, enc){
+ if (!Adm.edM || Adm.edM.closed) return;
+ const ta = Adm.edM.box.querySelector('#edQ');
+ if (!ta) return;
+ if (mode === 'append') {
+  const cur = edCleanTxt(ta.value).replace(/\s+$/, '');
+  const add = incoming.replace(/^\s+/, '').replace(/\s+$/, '');
+  ta.value = cur ? (cur + '\n\n' + add) : add;
+ } else {
+  ta.value = incoming.replace(/\s+$/, '');
+ }
+ Adm.edDirty = true;
+ ta.scrollTop = mode === 'replace' ? 0 : ta.scrollHeight;
+ const info = edInspectQ(incoming);
+ const encNote = enc && enc !== 'UTF-8' ? ' (تم تحويل ' + enc + ')' : '';
+ toast((mode === 'append' ? 'تمت إضافة ' : 'تم الاستبدال بـ ') + (info.count ? info.count + ' سؤال' : 'محتوى') + ' من «' + fileName + '»' + encNote + ' — لا تنسَ الحفظ');
+ ta.scrollIntoView({ block: 'center', behavior: 'smooth' });
+ if (typeof Act['adm-preview'] === 'function') Act['adm-preview']();
+}
+function edOpenImportChoice(file, incoming, enc){
+ if (!Adm.edM || Adm.edM.closed) return;
+ const ta = Adm.edM.box.querySelector('#edQ');
+ if (!ta) return;
+ const curText = edCleanTxt(ta.value);
+ const cur = edInspectQ(curText);
+ const inc = edInspectQ(incoming);
+ const curSet = {};
+ cur.qids.forEach(id => { curSet[id] = 1; });
+ const dupCount = inc.qids.filter(id => curSet[id]).length;
+ const previewText = incoming.length > 420 ? incoming.slice(0, 420) + '\n…' : incoming;
+ const hasRisk = cur.qids.length > 0 || Adm.edAttempts > 0;
+ const curDesc = cur.count ? ('<b>' + cur.count + '</b> سؤال') : 'نصاً غير فارغ';
+ const warnMsg = hasRisk
+  ? 'تنبيه أمان مهم: يوجد في المحرر حالياً ' + curDesc +
+    (cur.qids.length ? ' (منها <b>' + cur.qids.length + '</b> مرتبطة بمعرّف <code>qid</code>)' : '') +
+    (Adm.edAttempts > 0 ? '، ولهذا الامتحان <b>' + Adm.edAttempts + '</b> محاولة طلاب مسجّلة' : '') +
+    '. خيار <b>«استبدال الكل»</b> سيزيل الأسئلة القديمة من المحرر، وعند الحفظ ستُعلَّم كمحذوفة (يمكن استرجاعها من تبويب «الأسئلة المحذوفة») وقد يتأثر التصحيح. إذا أردت الحفاظ عليها اختر <b>«إضافة بعد الحالية»</b>.'
+  : 'تنبيه: يوجد في المحرر حالياً ' + curDesc +
+    '. اختر هل تريد <b>إضافة</b> أسئلة الملف بعد الأسئلة الحالية، أم <b>استبدالها بالكامل</b>.';
+ const m = UI.modal(
+  '<div class="mhead"><h2>📂 استيراد ملف الأسئلة</h2>' +
+  '<button class="mclose" type="button" data-i="no" aria-label="إغلاق">✕</button></div>' +
+  '<div class="tags" style="margin:0 0 10px">' +
+   '<span class="tag">' + esc(file.name) + '</span>' +
+   '<span class="tag ok">في الملف: ' + inc.count + ' سؤال</span>' +
+   '<span class="tag gold">الحالي: ' + (cur.count ? cur.count + ' سؤال' : 'نص موجود') + '</span>' +
+   (enc && enc !== 'UTF-8' ? '<span class="tag mut">ترميز: ' + esc(enc) + '</span>' : '') +
+  '</div>' +
+  '<div class="msg ' + (hasRisk ? 'err' : 'warn') + '">' + warnMsg + '</div>' +
+  (inc.count === 0 ? '<div class="msg warn">⚠️ لم يُعثر على أسطر تبدأ بـ <code>س:</code> في هذا الملف. تأكد من اختيار الملف الصحيح قبل الاستيراد.</div>' : '') +
+  (dupCount > 0 ? '<div class="msg warn">⚠️ يحتوي الملف على <b>' + dupCount + '</b> معرّف <code>[qid]</code> مكرر مع الأسئلة الحالية؛ يُفضّل المراجعة بعد الإضافة.</div>' : '') +
+  '<div class="small muted">معاينة بداية الملف:</div>' +
+  '<pre class="ed-imp-prev" dir="auto">' + esc(previewText) + '</pre>' +
+  '<div class="row">' +
+   '<button class="btn pri" type="button" data-i="append" style="flex:1;min-width:170px">➕ إضافة بعد الحالية</button>' +
+   '<button class="btn ed-rep" type="button" data-i="replace" style="flex:1;min-width:170px">🔄 استبدال الكل</button>' +
+  '</div>' +
+  '<div class="row" style="margin-top:8px">' +
+   '<button class="btn" type="button" data-i="no" style="width:100%">إلغاء</button>' +
+  '</div>',
+  { label: 'خيارات استيراد ملف الأسئلة' }
+ );
+ m.box.addEventListener('click', e => {
+  const btn = e.target.closest('[data-i]');
+  if (!btn) return;
+  const act = btn.dataset.i;
+  if (act === 'no') { m.close(); return; }
+  if (act === 'append') { m.close(); edApplyImport('append', incoming, file.name, enc); return; }
+  if (act === 'replace') {
+   const confirmBody = hasRisk
+    ? 'سيُستبدل كامل النص الموجود في المحرر' + (cur.count ? ' (<b>' + cur.count + '</b> سؤال' + (cur.qids.length ? '، منها <b>' + cur.qids.length + '</b> بمعرّف محفوظ' : '') + ')' : '') +
+      ' بمحتوى الملف «<b>' + esc(file.name) + '</b>» (' + inc.count + ' سؤال).' +
+      (Adm.edAttempts > 0 ? '<br><br>ولهذا الامتحان <b>' + Adm.edAttempts + '</b> محاولة مسجّلة؛ عند الضغط على «حفظ» ستُعلَّم الأسئلة القديمة كمحذوفة (ويمكن استرجاعها من تبويب «الأسئلة المحذوفة»).' : '') +
+      '<br><br>لن يُحفظ أي شيء على الخادم حتى تضغط «حفظ». متابعة؟'
+    : 'هل أنت متأكد من استبدال كامل النص الحالي' + (cur.count ? ' (' + cur.count + ' سؤال)' : '') +
+      ' بمحتوى الملف «' + esc(file.name) + '» (' + inc.count + ' سؤال)؟<br>لن يُحفظ التغيير على الخادم إلا بعد الضغط على «حفظ».';
+   UI.confirm(confirmBody, { title: 'تأكيد استبدال الأسئلة', ok: 'نعم، استبدل الكل', cancel: 'تراجع', danger: true, html: true })
+    .then(ok => {
+     if (!ok) return;
+     m.close();
+     edApplyImport('replace', incoming, file.name, enc);
+    });
+  }
+ });
+}
+Act['adm-q-import'] = () => {
+ if (!Adm.edM || Adm.edM.closed) return;
+ const inp = Adm.edM.box.querySelector('#edQFile');
+ if (!inp) return;
+ inp.value = '';
+ inp.click();
+};
+document.addEventListener('change', e => {
+ if (!e.target || e.target.id !== 'edQFile') return;
+ const inp = e.target;
+ const file = inp.files && inp.files[0];
+ inp.value = '';
+ if (!file || !Adm.edM || Adm.edM.closed) return;
+ const okType = /\.txt$/i.test(file.name) || file.type === 'text/plain' || !file.type;
+ if (!okType) {
+  UI.alert('يُرجى اختيار ملف نصي بامتداد .txt فقط.', { title: 'نوع ملف غير مدعوم' });
+  return;
+ }
+ if (file.size === 0) {
+  UI.alert('الملف المختار فارغ.', { title: 'ملف فارغ' });
+  return;
+ }
+ if (file.size > ED_MAX_TXT) {
+  UI.alert('حجم الملف أكبر من الحد المسموح (2 ميجابايت).', { title: 'حجم الملف كبير' });
+  return;
+ }
+ edReadTxt(file).then(res => {
+  if (!Adm.edM || Adm.edM.closed) return;
+  if (res.text.indexOf('\u0000') !== -1) {
+   UI.alert('لا يبدو أن هذا الملف نصي صالح (قد يكون ملفاً ثنائياً بامتداد .txt).', { title: 'ملف غير صالح' });
+   return;
+  }
+  const incoming = edCleanTxt(res.text);
+  if (!incoming.trim()) {
+   UI.alert('الملف لا يحتوي على نص قابل للاستيراد.', { title: 'ملف فارغ' });
+   return;
+  }
+  const ta = Adm.edM.box.querySelector('#edQ');
+  if (!ta) return;
+  if (!ta.value.trim()) {
+   const inc = edInspectQ(incoming);
+   if (inc.count === 0) {
+    UI.confirm('لم يُعثر على أسطر تبدأ بـ <code>س:</code> في الملف «' + esc(file.name) + '». هل تريد وضعه في المحرر على أي حال؟',
+     { title: 'تنبيه صيغة الملف', ok: 'نعم، أدرجه', html: true })
+     .then(ok => { if (ok) edApplyImport('replace', incoming, file.name, res.enc); });
+    return;
+   }
+   edApplyImport('replace', incoming, file.name, res.enc);
+   return;
+  }
+  edOpenImportChoice(file, incoming, res.enc);
+ }).catch(() => {
+  UI.alert('تعذّر قراءة الملف. تأكد أنه ملف .txt سليم وحاول مرة أخرى.', { title: 'خطأ في القراءة' });
+ });
+});
+  
 function confirmText(d){
   d = d || {};
   if (d.kindChange) return 'لهذا الامتحان ' + (+d.attempts || 0) + ' محاولة مسجّلة، وتغيير نوعه من «' + (d.from === 'official' ? 'رسمي' : 'تدريبي') + '» إلى «' + (d.to === 'official' ? 'رسمي' : 'تدريبي') +
