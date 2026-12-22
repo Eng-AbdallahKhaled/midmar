@@ -3944,7 +3944,7 @@ const Dhikr = (function(){
     if (!on) { document.documentElement.style.removeProperty('--tb'); return; }
     const tb = $('topbar');
     if (tb && !tb.hidden) {
-      document.documentElement.style.setProperty('--tb', Math.ceil(tb.getBoundingClientRect().height) + 'px');
+      document.documentElement.style.setProperty('--tb', Math.max(0, Math.floor(tb.getBoundingClientRect().height) - 1) + 'px');
     }
   }
   if (window.ResizeObserver && $('topbar')) new ResizeObserver(fixTb).observe($('topbar'));
