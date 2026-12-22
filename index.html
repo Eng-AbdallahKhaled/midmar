@@ -3641,7 +3641,7 @@ function admLoadAdmins(){
     if ($('amList') === box) box.innerHTML = backup + Adm.admins.map(admAdminCard).join('');
   }).catch(e => { if ($('amList') === box) box.innerHTML = errBlock(e, 'adm-reload'); });
 }
-Adm.addTab({ id: 'admins', title: '👥 المشرفون', order: 90, ownerOnly: true, render(ctx){
+Adm.addTab({ id: 'admins', title: '🛡️ المشرفون', order: 45, ownerOnly: true, render(ctx){
   ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">المشرفون</h2><span class="row">' +
     '<button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button><button class="btn sm pri" type="button" data-act="adm-am-new">➕ مشرف جديد</button></span></div>' +
     '<div id="amList"><div class="sk"></div></div>';
