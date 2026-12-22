@@ -2496,7 +2496,9 @@ Act['cert-print'] = () => { window.print(); };
 
 /* ================= هيكل اللوحة وسجل التبويبات ================= */
 const Adm = {
-  tab: 'dash', params: {}, seq: 0, tabs: {}, edM: null, edId: '', edQ0: '', edAttempts: 0, edDirty: false, saving: false,
+  tab: 'dash', params: {}, seq: 0, tabs: {},
+  edM: null, edId: '', edQ0: '', edAttempts: 0, edDirty: false, saving: false,
+  edLoading: false, edReqSeq: 0, _examCache: {},
   cache: { exams: [], sections: [] },
   _dash: null, _dashSrv: null, _examsLoaded: false, _secsLoaded: false,
   _reqs: null, _reqsLoaded: false, _resCache: {}, _delCache: {}, _recCache: {},
@@ -2504,14 +2506,20 @@ const Adm = {
     Adm.cache = { exams: [], sections: [] };
     Adm._dash = null; Adm._dashSrv = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
     Adm._reqs = null; Adm._reqsLoaded = false;
-    Adm._resCache = {}; Adm._delCache = {}; Adm._recCache = {};
+    Adm._resCache = {}; Adm._delCache = {}; Adm._recCache = {}; Adm._examCache = {};
+    Adm.edLoading = false; Adm.edReqSeq++;
     Adm.stuList = []; Adm.stuLoaded = false; Adm.stuQ = ''; Adm.res = null; Adm.admins = [];
     Adm.tab = 'dash'; Adm.params = {};
   },
   invExams(id){
     Adm._dash = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
-    if (id) { delete Adm._resCache[id]; delete Adm._delCache[id]; delete State.examMeta[id]; }
-    else { Adm._resCache = {}; Adm._delCache = {}; State.examMeta = {}; }
+    if (id) {
+      delete Adm._resCache[id]; delete Adm._delCache[id]; delete Adm._examCache[id];
+      delete State.examMeta[id];
+    } else {
+      Adm._resCache = {}; Adm._delCache = {}; Adm._examCache = {};
+      State.examMeta = {};
+    }
     store.del(K.homeCache);
   },
   addTab(t){ Adm.tabs[t.id] = t; },
@@ -2909,7 +2917,7 @@ function edQuestionHelp(isNew){
 }
 function edHTML(m, isNew){
   const secs = Adm.cache.sections, off = m.kind === 'official';
-  return '<div class="mhead"><h2>' + (isNew ? '➕ امتحان جديد' : '✏️ تعديل الامتحان') + '</h2><button class="mclose" type="button" data-act="adm-ed-close" aria-label="إغلاق">✕</button></div>' +
+  return '<div class="mhead"><h2>' + (isNew ? '➕ امتحان جديد' : '✏️ تعديل الامتحان') + '</h2><div class="row" style="gap:6px">' + (isNew ? '' : '<button class="btn sm" type="button" data-act="adm-ed-refresh" title="إعادة تحميل من السيرفر">🔄</button>') + '<button class="mclose" type="button" data-act="adm-ed-close" aria-label="إغلاق">✕</button></div></div>' +
     (!isNew && m.attempts ? '<div class="msg warn">لهذا الامتحان <b>' + (+m.attempts) + '</b> محاولة مسجّلة: أي تعديل يمس التصحيح سيطلب تأكيداً صريحاً.</div>' : '') +
     '<div id="edErr"></div><form data-form="adm-exam" class="adm-form" novalidate>' +
     '<div class="fld full"><label for="edTitle">العنوان</label><input id="edTitle" type="text" maxlength="120" value="' + esc(m.title) + '" data-focus></div>' +
@@ -2939,25 +2947,97 @@ function edHTML(m, isNew){
 }
 const admBlank = () => ({ id: '', title: '', subtitle: '', section: (Adm.cache.sections[0] || {}).id || '', kind: 'practice', status: 'draft',
   opensAt: '', closesAt: '', minutes: '', shuffle: false, cert: true, source: '', questionsText: '', attempts: 0 });
-function admOpenEditor(id){
-  const open = m => {
-    const isNew = !id;
-    Adm.edId = isNew ? '' : m.id; Adm.edQ0 = m.questionsText || ''; Adm.edAttempts = +m.attempts || 0; Adm.edDirty = false; Adm.saving = false;
-    const modal = UI.modal(edHTML(m, isNew), { cls: 'lg', label: 'محرر الامتحان', dismiss: false });
-    Adm.edM = modal;
-    modal.onclose = () => { if (Adm.edM === modal) { edDraftFlush(); Adm.edM = null; } };   // يشمل انتهاء الجلسة والخروج
-    edDraftInit(isNew ? '' : m.id);
-  };
-  const ensureSections = Adm.cache.sections.length ? Promise.resolve() : aPost('exams').then(d => { Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || []; });
-  ensureSections.then(() => id ? aPost('getExam', { id: id }).then(open) : open(admBlank()))
-    .catch(e => { if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّر فتح المحرر' }); });
+const ED_CACHE_TTL_MS = 300000; // 5 دقائق
+
+function edFillModal(modal, m, isNew){
+  Adm.edId = isNew ? '' : m.id;
+  Adm.edQ0 = m.questionsText || '';
+  Adm.edAttempts = +m.attempts || 0;
+  Adm.edDirty = false;
+  Adm.saving = false;
+  modal.box.innerHTML = edHTML(m, isNew);
+  edDraftInit(isNew ? '' : m.id);
+  const f = modal.box.querySelector('[data-focus]');
+  if (f) setTimeout(() => { try { f.focus(); } catch (e) {} }, 80);
 }
+
+function admOpenEditor(id, force){
+  if (!force && ((Adm.edM && !Adm.edM.closed) || Adm.edLoading)) return;
+  const isNew = !id;
+  const cached = (!isNew && !force) ? Adm._examCache[id] : null;
+  const hit = cached && (Date.now() - cached.at < ED_CACHE_TTL_MS) ? cached.data : null;
+
+  const modal = (force && Adm.edM && !Adm.edM.closed)
+    ? Adm.edM
+    : UI.modal('<div class="mhead"><h2>' + (isNew ? '➕ امتحان جديد' : '✏️ جاري تحميل الامتحان…') + '</h2><button class="mclose" type="button" data-act="adm-ed-close" aria-label="إغلاق">✕</button></div><div class="sk"></div><div class="sk"></div>', {
+        cls: 'lg',
+        label: 'محرر الامتحان',
+        dismiss: true,
+        onDismiss: () => Act['adm-ed-close']()
+      });
+
+  Adm.edM = modal;
+  modal.onclose = () => {
+    if (Adm.edM === modal) {
+      Adm.edReqSeq++;
+      Adm.edLoading = false;
+      edDraftFlush();
+      Adm.edM = null;
+    }
+  };
+
+  if (isNew && Adm.cache.sections.length) {
+    edFillModal(modal, admBlank(), true);
+    return;
+  }
+  if (hit && Adm.cache.sections.length) {
+    edFillModal(modal, hit, false);
+    return;
+  }
+
+  const seq = ++Adm.edReqSeq;
+  Adm.edLoading = true;
+  if (force) {
+    modal.box.innerHTML = '<div class="mhead"><h2>✏️ جاري تحديث الامتحان…</h2><button class="mclose" type="button" data-act="adm-ed-close" aria-label="إغلاق">✕</button></div><div class="sk"></div><div class="sk"></div>';
+  }
+  const ensureSections = Adm.cache.sections.length
+    ? Promise.resolve()
+    : aPost('exams').then(d => { Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || []; Adm._examsLoaded = true; Adm._secsLoaded = true; });
+
+  ensureSections
+    .then(() => isNew ? admBlank() : aPost('getExam', { id: id }).then(m => { Adm._examCache[id] = { at: Date.now(), data: m }; return m; }))
+    .then(m => {
+      if (seq !== Adm.edReqSeq || Adm.edM !== modal || modal.closed) return;
+      Adm.edLoading = false;
+      edFillModal(modal, m, isNew);
+    })
+    .catch(e => {
+      if (seq !== Adm.edReqSeq || Adm.edM !== modal || modal.closed) return;
+      Adm.edLoading = false;
+      Adm.edDirty = false;
+      modal.close();
+      if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّر فتح المحرر' });
+    });
+}
+
+Act['adm-ed-refresh'] = () => {
+  if (!Adm.edM || !Adm.edId || Adm.edLoading) return;
+  const run = () => { delete Adm._examCache[Adm.edId]; admOpenEditor(Adm.edId, true); };
+  if (!Adm.edDirty) { run(); return; }
+  UI.confirm('لديك تعديلات غير محفوظة. إعادة التحميل من السيرفر ستستبدل القيم المعروضة (وتبقى المسودة المحلية فقط لو لم تُتجاهل). متابعة؟', { title: 'تحديث من السيرفر', ok: 'تحديث', danger: true })
+    .then(ok => { if (ok) run(); });
+};
 function edToggle(){
   const k = Adm.edM && Adm.edM.box.querySelector('#edKind'), o = Adm.edM && Adm.edM.box.querySelector('#edOff');
   if (k && o) o.hidden = k.value !== 'official';
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'edKind') edToggle(); });
-document.addEventListener('input', e => { if (Adm.edM && !Adm.edM.closed && Adm.edM.box.contains(e.target)) { Adm.edDirty = true; edDraftLater(); } });
+document.addEventListener('input', e => {
+  if (Adm.edM && !Adm.edM.closed && Adm.edM.box.contains(e.target) && ED_FIELDS.indexOf(e.target.id) !== -1) {
+    Adm.edDirty = true;
+    edDraftLater();
+  }
+});
 Act['adm-ed-close'] = () => {
   if (!Adm.edM) return;
   if (!Adm.edDirty) { Adm.edM.close(); return; }
@@ -3664,7 +3744,7 @@ function admAdminOp(op, body, done){
   aPost(op, body).then(() => { toast(done); admLoadAdmins(); }).catch(e => { admErrAlert(e); admLoadAdmins(); });
 }
 function admModal(title, html){
-  Adm.amM = UI.modal('<div class="mhead"><h2>' + title + '</h2><button class="mclose" type="button" data-act="adm-modal-close" aria-label="إغلاق">✕</button></div><div id="amErr"></div>' + html, { label: title, dismiss: false });
+  Adm.amM = UI.modal('<div class="mhead"><h2>' + title + '</h2><button class="mclose" type="button" data-act="adm-modal-close" aria-label="إغلاق">✕</button></div><div id="amErr"></div>' + html, { label: title, dismiss: true });
 }
 Act['adm-am-unlock'] = b => admAdminOp('unlockAdmin', { username: b.dataset.u }, 'تم فك القفل ✓');
 Act['adm-am-new'] = b => { admModal('➕ مشرف جديد', '<form data-form="adm-am-add" class="adm-form" novalidate>' +
