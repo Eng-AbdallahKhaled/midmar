@@ -206,6 +206,16 @@ html.ov-open,body.ov-open{overflow:hidden;overscroll-behavior:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .load .btn{margin:6px 4px 0}
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
+.foot-adm{display:inline-block;margin-top:4px;padding:6px 10px;color:var(--muted);font-size:.82rem}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.role-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 12px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+  border-top:5px solid var(--pri);border-radius:18px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,border-color .15s}
+.role-card:last-child{border-top-color:var(--gold)}
+.role-card:hover{transform:translateY(-2px);border-color:var(--pri)}
+.role-card b{font-size:1.15rem;color:var(--pri)}
+.role-card>span:last-child{font-size:.84rem;color:var(--muted);line-height:1.6}
+.role-ic{font-size:2.1rem}
+@media (max-width:420px){.roles{grid-template-columns:1fr}}
 
 @media (max-width:520px){
   .hero h1{font-size:1.35rem}
@@ -245,7 +255,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 <!-- حاوية الشاشات (الرئيسية / الامتحان / الإنجازات / الأدمن) -->
 <div class="wrap" id="app" hidden>
   <main id="view" aria-live="polite"></main>
-  <footer id="footer">منصة مِضْمَار · الإصدار 2.0.0</footer>
+  <footer id="footer">منصة مِضْمَار · الإصدار 2.2.0</footer>
 </div>
 
 <!-- النوافذ المنبثقة تُنشأ ديناميكياً داخل body عبر UI.modal -->
@@ -253,7 +263,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 
 <script>
 /* ==========================================================================
-   مِضْمَار 2.0.0 — الإعدادات (بدّل الرابط هنا فقط عند عمل New deployment للتجربة)
+   مِضْمَار 2.2.0 — الإعدادات (بدّل الرابط هنا فقط عند عمل New deployment للتجربة)
    ========================================================================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbxREOM2WFFHOp7PU6Qujbb2aBgy1NV4OdzKFHbcQkU6cwj7aJqAde4DjXQ8oMaEnsxArw/exec";
 const DEFAULT_EXAM = 'tafsir-saadi';
@@ -262,13 +272,15 @@ const DEFAULT_EXAM = 'tafsir-saadi';
 "use strict";
 
 /* ================= ثوابت وسجلات مشتركة ================= */
-const APP_V = '2.0.0';
+const APP_V = '2.2.0';
 const ALIASES = { exam1: DEFAULT_EXAM };          // الاسم المستعار القديم (يقبله السيرفر أيضاً)
 const TZ = 'Africa/Cairo';
 const K = {
   student: 'mdm_student_session',                  // توكن الطالب (localStorage)
   adminTok: 'mdm_admin_token_v2',                  // توكن الأدمن (sessionStorage) — مستقل تماماً
   devreq: 'mdm_device_request',                    // طلب جهاز معلّق (localStorage)
+  role: 'mdm_role',                                // اختيار «طالب» فقط (localStorage) — لا يُحفظ دور المشرف أبداً
+  adminUser: 'mdm_admin_user_v1',                  // اسم المشرف ودوره (sessionStorage)
   prefs: 'quiz_prefs',                             // تفضيلات العرض (متوافقة مع النسخة القديمة)
   legacyLinked: 'mdm_legacy_linked',               // علامة منع تكرار ربط legacyPid
   homeCache: 'mdm_home_cache'                      // كاش مؤقت للرئيسية (عرض فوري + تحديث بالخلفية)
@@ -299,7 +311,7 @@ const Session = {
     const s = store.get(K.student) || Session.mem;
     return (s && /^[a-f0-9]{64}$/.test(s.token || '')) ? s : null;
   },
-  set(s){ const v = { token: s.token, pid: s.pid, name: s.name }; Session.mem = v; store.set(K.student, v); State.open = {}; },
+  set(s){ const v = { token: s.token, pid: s.pid, name: s.name }; Session.mem = v; store.set(K.student, v); State.open = {}; StudentRole.mark(); },
   clear(){ Session.mem = null; store.del(K.student); State.open = {}; }
 };
 
@@ -311,7 +323,21 @@ const AdminSession = {
     return (typeof t === 'string' && /^[a-f0-9]{64}$/.test(t)) ? t : null;
   },
   set(t){ AdminSession.mem = t; sess.set(K.adminTok, t); },
-  clear(){ AdminSession.mem = null; sess.del(K.adminTok); }
+  userMem: null,
+  user(){ return sess.get(K.adminUser) || AdminSession.userMem || {}; },
+  setUser(u){ AdminSession.userMem = u; sess.set(K.adminUser, u); },
+  isOwner(){ return AdminSession.user().role === 'owner'; },
+  clear(){ AdminSession.mem = null; AdminSession.userMem = null; sess.del(K.adminTok); sess.del(K.adminUser); }
+};
+
+/* علامة «هذا المتصفح لطالب»: تتجاوز شاشة اختيار الدور */
+const StudentRole = {
+  mem: false,
+  mark(){ StudentRole.mem = true; try { localStorage.setItem(K.role, 'student'); } catch (e) {} },
+  is(){
+    return StudentRole.mem || store.raw(K.role) === 'student' || !!Session.get() || !!DevReq.get() ||
+      Legacy.progressKeys().length > 0;            // عائدون من النسخة القديمة
+  }
 };
 
 /* طلب الجهاز المعلّق: يبقى بعد Refresh حتى تُحسم حالته */
@@ -325,6 +351,7 @@ const DevReq = {
     return r;
   },
   set(d){
+    StudentRole.mark();
     return store.set(K.devreq, { reqId: d.reqId, secret: d.secret, matchCode: String(d.matchCode || ''),
       ttlSec: +d.ttlSec || 86400, created: Date.now() });
   },
@@ -582,7 +609,18 @@ const ERR = {
   bad_phone: 'رقم الواتساب غير صحيح. مثال: 01012345678',
   bad_code: 'الكود يجب أن يكون 4 أرقام.',
   auth: 'انتهت جلستك أو أُلغي هذا الجهاز، سجّل الدخول من جديد.',
-  admin_auth: 'انتهت جلسة الأدمن، سجّل الدخول من جديد.',
+  admin_auth: 'انتهت جلسة المشرف، سجّل الدخول من جديد.',
+  forbidden: 'هذه العملية متاحة للمالك فقط.',
+  must_change_password: 'يجب تغيير كلمة المرور المؤقتة أولاً.',
+  weak_password: 'كلمة المرور ضعيفة: من 8 إلى 100 حرف، ولا تطابق اسم المستخدم ولا تكون حرفاً مكرراً.',
+  wrong_password: 'كلمة المرور الحالية غير صحيحة.',
+  same_password: 'اختر كلمة مرور مختلفة عن الحالية.',
+  bad_username: 'اسم المستخدم من 3 إلى 32: حروف إنجليزية صغيرة وأرقام و . _ - ويبدأ بحرف.',
+  bad_role: 'الدور غير صالح.',
+  admin_exists: 'اسم المستخدم مستخدم بالفعل.',
+  self_action: 'لا يمكنك تنفيذ هذا على حسابك.',
+  last_owner: 'لا يمكن تعطيل أو تخفيض آخر مالك فعّال.',
+  weak_owner_name: 'اسم مستخدم المالك يجب أن يكون 5 خانات على الأقل وغير متوقع (ليس owner أو admin ونحوهما).',
   not_found: 'العنصر المطلوب غير موجود.',
   wrong_kind: 'هذه العملية لا تناسب نوع هذا الامتحان.',
   not_open: 'لم يحن موعد فتح المسابقة بعد.',
@@ -598,7 +636,7 @@ const ERR = {
   bad_action: 'عملية غير معروفة. حدّث الصفحة.',
   bad_json: 'تعذّر قراءة الطلب. أعد المحاولة.',
   too_big: 'حجم الطلب أكبر من المسموح.',
-  not_configured: 'الخادم لم يُجهَّز بعد (الأسرار أو كلمة مرور الأدمن).',
+  not_configured: 'الخادم لم يُجهَّز بعد (الأسرار أو حساب المالك).',
   server: 'حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.',
   bad_request: 'الطلب غير صالح.',
   bad_state: 'حالة العنصر لا تسمح بهذه العملية.',
@@ -667,7 +705,10 @@ function handle(d, opt){
   const err = new ApiError((d && d.error) || 'server', d || {});
   if (err.code === 'update_required') showUpdate();
   else if (err.code === 'auth' && opt && opt.student && H.authLost) H.authLost();
-  else if (err.code === 'admin_auth' && H.adminLost) H.adminLost();
+  else if (opt && opt.admin && opt.token === AdminSession.get()) {   // ردّ متأخر بتوكن قديم لا يُنهي الجلسة الحالية
+    if (err.code === 'admin_auth' && H.adminLost) H.adminLost();
+    else if ((err.code === 'forbidden' || err.code === 'must_change_password') && H.adminRefresh) H.adminRefresh();
+  }
   throw err;
 }
 /* GET عام بلا توكن: ping | home | exam | leaderboard */
@@ -693,7 +734,7 @@ function sPost(action, body){
 function aPost(op, body){
   const t = AdminSession.get();
   if (!t) return Promise.reject(new ApiError('admin_auth'));
-  return apiPost('admin.' + op, Object.assign({}, body || {}, { token: t }), { admin: true });
+  return apiPost('admin.' + op, Object.assign({}, body || {}, { token: t }), { admin: true, token: t });
 }
 /* فتح الامتحان: قراءة فقط (لا يبدأ عدّاد الرسمي). البدء الصريح هو action=start فقط (يُنفَّذ بزر الطالب). */
 const Exam = {
@@ -711,7 +752,7 @@ const Exam = {
 };
 
 /* ================= الـ Router: ?exam=ID | ?admin | #achievements | ?exam=ID#leaderboard ================= */
-const Router = { cur: null, tk: null };
+const Router = { cur: null, tk: null, passed: false };   // passed: دخل من رابط طالب مباشر
 Router.parse = function(){
   const q = new URLSearchParams(location.search), hash = (location.hash || '').replace(/^#/, '').toLowerCase();
   if (q.has('admin')) return { name: 'admin' };
@@ -721,7 +762,13 @@ Router.parse = function(){
     return { name: 'exam', id: id, alias: raw !== id, hash: hash };
   }
   if (hash === 'achievements') return { name: 'achievements' };
+  if (!Router.passed && !AdminSession.get() && !StudentRole.is()) return { name: 'welcome' };
   return { name: 'home' };
+};
+/* الرابط الرئيسي المجرّد: بلا ?exam ولا ?admin ولا #hash */
+Router.isBare = function(){
+  const q = new URLSearchParams(location.search);
+  return !q.has('exam') && !q.has('admin') && !location.hash;
 };
 Router.go = function(url, replace){
   history[replace ? 'replaceState' : 'pushState'](null, '', url);
@@ -747,7 +794,9 @@ Router.render = function(){
   Router.cur = r;
   document.title = 'مِضْمَار';
   $('app').classList.toggle('wide', r.name === 'admin');
+  if (r.name === 'exam' || r.name === 'achievements') Router.passed = true;
   renderTopbar();
+  renderFooter(r);
   const el = $('view'), v = Views[r.name];
   if (!v) { el.innerHTML = unavailable(r.name); return; }
   v(el, r);
@@ -755,12 +804,19 @@ Router.render = function(){
 window.addEventListener('popstate', () => Router.render());
 window.addEventListener('hashchange', () => Router.render());
 
+/* ================= التذييل ================= */
+function renderFooter(r){
+  const link = (r.name === 'admin' || r.name === 'welcome') ? '' :
+    '<br><a class="foot-adm" data-nav href="' + esc(location.pathname) + '?admin">' + (AdminSession.get() ? 'لوحة المشرفين' : 'دخول المشرفين') + '</a>';
+  $('footer').innerHTML = 'منصة مِضْمَار · الإصدار ' + esc(APP_V) + link;
+}
+
 /* ================= الشريط العلوي ================= */
 function renderTopbar(){
   const s = Session.get(), r = Router.cur || { name: 'home' };
   $('tbIn').innerHTML =
     '<a class="tb-brand" data-nav href="' + esc(location.pathname) + '"><img class="tb-logo" src="logo.webp" alt=""><span>مِضْمَار</span></a>' +
-    (r.name === 'admin' ? '' :
+    (r.name === 'admin' || r.name === 'welcome' ? '' :
       (s ? '<button class="tb-btn user" type="button" data-act="acct" aria-label="حسابي">👤 ' + esc(s.name) + '</button>'
          : '<button class="tb-btn" type="button" data-act="login">🔐 دخول</button>')) +
     '<button class="tb-btn" type="button" data-act="dark" aria-label="تبديل الوضع الليلي">' + (isDark() ? '☀️' : '🌙') + '</button>' +
@@ -926,6 +982,18 @@ Views.home = function(el){
     loadHome(false, '');
   }
 };
+
+/* ================= شاشة اختيار الدور ================= */
+Views.welcome = function(el){
+  const card = (act, ic, t, d) => '<button type="button" class="role-card" data-act="' + act + '"><span class="role-ic" aria-hidden="true">' + ic +
+    '</span><b>' + t + '</b><span>' + d + '</span></button>';
+  el.innerHTML = '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div>' +
+    '<h1>أهلاً بك</h1><p>اختر طريقة الدخول</p></header><div class="roles">' +
+    card('pick-student', '🎓', 'دخول كطالب', 'المسابقات والامتحانات ونتائجك') +
+    card('pick-admin', '🛠️', 'دخول كمشرف', 'لمشرفي المنصة فقط') + '</div>';
+};
+Act['pick-student'] = () => { StudentRole.mark(); Router.go(location.pathname, true); };
+Act['pick-admin'] = () => Router.go(location.pathname + '?admin');
 
 /* ================= تفاصيل الامتحان قبل البدء ================= */
 function examHero(x){
@@ -2425,7 +2493,8 @@ const Adm = {
     Adm._dash = null; Adm._dashSrv = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
     Adm._reqs = null; Adm._reqsLoaded = false;
     Adm._resCache = {}; Adm._delCache = {}; Adm._recCache = {};
-    Adm.stuList = []; Adm.stuLoaded = false; Adm.stuQ = ''; Adm.res = null;
+    Adm.stuList = []; Adm.stuLoaded = false; Adm.stuQ = ''; Adm.res = null; Adm.admins = [];
+    Adm.tab = 'dash'; Adm.params = {};
   },
   invExams(id){
     Adm._dash = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
@@ -2434,14 +2503,15 @@ const Adm = {
     store.del(K.homeCache);
   },
   addTab(t){ Adm.tabs[t.id] = t; },
-  list(){ return Object.keys(Adm.tabs).map(k => Adm.tabs[k]).filter(t => t.nav !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); },
+  list(){ return Object.keys(Adm.tabs).map(k => Adm.tabs[k]).filter(t => t.nav !== false && (!t.ownerOnly || AdminSession.isOwner())).sort((a, b) => (a.order || 0) - (b.order || 0)); },
   renderNav(){
     const n = $('admNav');
     if (!n) return;
     n.innerHTML = Adm.list().map(t => '<button type="button" class="adm-tab' + (t.id === Adm.tab ? ' on' : '') + '" data-act="adm-tab" data-t="' + esc(t.id) + '">' + esc(t.title) + '</button>').join('');
   },
   show(id, params, force){
-    const t = Adm.tabs[id] || Adm.tabs.dash;
+    let t = Adm.tabs[id] || Adm.tabs.dash;
+    if (t.ownerOnly && !AdminSession.isOwner()) t = Adm.tabs.dash;
     Adm.tab = t.id; Adm.params = params || {};
     const seq = ++Adm.seq, host = $('admBody');
     if (!host) return;
@@ -2465,50 +2535,137 @@ Act['adm-reload'] = () => { if ($('admBody')) Adm.reload(true); else Router.rend
 Act['adm-copy'] = b => copyText(b.dataset.t || '', 'تم نسخ الرابط ✓');
 
 /* ================= الدخول والخروج ================= */
+const ROLE_AR = { owner: 'مالك', supervisor: 'مشرف' };
+const pwFld = (id, label, auto) => '<div class="fld"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="password" class="ltrin-pw" autocomplete="' + auto + '" maxlength="100" dir="ltr"></div>';
+
 function admLogin(el, msg){
-  document.title = 'دخول الأدمن | مِضْمَار';
-  el.innerHTML = '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div><h1>🛠️ دخول الأدمن</h1><p>منطقة خاصة بمشرفي المنصة</p></header>' +
+  document.title = 'دخول المشرفين | مِضْمَار';
+  el.innerHTML = '<header class="hero"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="brand-pill"><img class="pill-logo" src="logo.webp" alt=""><span>منصة مِضْمَار</span></div><h1>🛠️ دخول المشرفين</h1><p>منطقة خاصة بمشرفي المنصة</p></header>' +
     '<div class="panel" style="max-width:420px;margin:14px auto">' + (msg ? '<div class="msg warn">' + esc(msg) + '</div>' : '') +
-    '<div id="admErr"></div><form data-form="adm-login" novalidate><div class="fld"><label for="admPw">كلمة المرور</label>' +
-    '<input id="admPw" type="password" autocomplete="current-password" maxlength="100" data-focus></div>' +
+    '<div id="admErr"></div><form data-form="adm-login" novalidate><div class="fld"><label for="admUser">اسم المستخدم</label>' +
+    '<input id="admUser" type="text" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32"></div>' +
+    pwFld('admPw', 'كلمة المرور', 'current-password') +
     '<button class="btn pri" type="submit" style="width:100%">🔓 دخول</button></form>' +
-    '<div class="small muted" style="margin-top:10px;text-align:center">تُتحقَّق كلمة المرور في الخادم فقط، وتنتهي الجلسة عند إغلاق التبويب.</div></div>';
-  setTimeout(() => { const i = $('admPw'); if (i) try { i.focus(); } catch (e) {} }, 100);
+    '<button class="btn" type="button" data-act="pick-student" style="width:100%;margin-top:8px">🎓 الدخول كطالب</button>' +
+    '<div class="small muted" style="margin-top:10px;text-align:center">تنتهي الجلسة عند إغلاق التبويب.</div></div>';
+  setTimeout(() => { const i = $('admUser'); if (i) try { i.focus(); } catch (e) {} }, 100);
+}
+/* يحفظ التوكن وبيانات المشرف (sessionStorage فقط) */
+function admStart(d){
+  AdminSession.set(d.token);
+  AdminSession.setUser(Object.assign({}, d.admin, { expiresAt: Date.now() + (+d.ttlSec || 21600) * 1000 }));
 }
 Forms['adm-login'] = function(f){
-  const inp = f.querySelector('#admPw'), pw = inp.value, errBox = $('admErr'), btn = f.querySelector('button[type=submit]');
-  if (!pw) { errBox.innerHTML = '<div class="msg err">اكتب كلمة المرور.</div>'; return; }
+  const usr = f.querySelector('#admUser'), inp = f.querySelector('#admPw'), errBox = $('admErr'), btn = f.querySelector('button[type=submit]');
+  const username = usr.value.trim().toLowerCase(), pw = inp.value;
+  if (btn.disabled) return;
+  if (!username || !pw) { errBox.innerHTML = '<div class="msg err">اكتب اسم المستخدم وكلمة المرور.</div>'; return; }
   btn.disabled = true; btn.textContent = '⏳ جارٍ التحقق...';
-  apiPost('adminLogin', { password: pw }).then(d => {
+  apiPost('adminLogin', { username: username, password: pw }).then(d => {
+    if (!d.admin) throw new ApiError('old');           // الخلفية لم يُنشر إصدارها الجديد
     inp.value = '';
-    AdminSession.set(d.token);               // sessionStorage فقط
-    Views.admin($('view'), Router.cur);
+    Adm.resetCache();
+    admStart(d);
+    if (Router.cur && Router.cur.name === 'admin') Views.admin($('view'), Router.cur, true);
   }).catch(e => {
     btn.disabled = false; btn.textContent = '🔓 دخول';
-    errBox.innerHTML = '<div class="msg err" role="alert">' + esc(e.code === 'bad_credentials' ? 'كلمة المرور غير صحيحة.' : errMsg(e)) + '</div>';
+    errBox.innerHTML = '<div class="msg err" role="alert">' + esc(e.code === 'bad_credentials' ? 'اسم المستخدم أو كلمة المرور غير صحيحة.' : errMsg(e)) + '</div>';
   });
 };
-/* admin_auth: يُمسح توكن الأدمن فقط ويُعاد عرض الدخول */
-H.adminLost = function(){
-  if (!AdminSession.get()) return;
+/* إنهاء الجلسة محلياً (خروج أو انتهاء صلاحية) */
+function admEnd(msg){
+  clearTimeout(admExpiry.t);
   AdminSession.clear();
   Adm.resetCache();
   UI.stack.slice().forEach(m => m.close());
-  if (Router.cur && Router.cur.name === 'admin') admLogin($('view'), 'انتهت جلسة الأدمن، سجّل الدخول من جديد.');
+  if (Router.cur && Router.cur.name === 'admin') { renderTopbar(); admLogin($('view'), msg); }
+}
+/* admin_auth: يُمسح توكن الأدمن فقط ويُعاد عرض الدخول */
+H.adminLost = function(){
+  if (!AdminSession.get()) return;
+  admEnd('انتهت جلستك أو أُلغيت (انتهاء المدة، أو تغيير كلمة المرور، أو تعطيل الحساب). سجّل الدخول من جديد.');
 };
+/* تنبيه قبل انتهاء الجلسة بعشر دقائق */
+function admExpiry(){
+  clearTimeout(admExpiry.t);
+  const left = (+AdminSession.user().expiresAt || 0) - Date.now();
+  if (left <= 0) return;
+  admExpiry.t = setTimeout(() => {
+    if (AdminSession.get()) UI.alert('ستنتهي جلستك خلال أقل من 10 دقائق. احفظ عملك ثم سجّل الخروج والدخول من جديد.', { title: 'اقتراب انتهاء الجلسة' });
+  }, Math.max(0, left - 600000));
+}
 Act['adm-logout'] = () => {
-  UI.confirm('تسجيل الخروج من لوحة الأدمن؟', { title: 'خروج', ok: 'خروج' }).then(ok => {
+  UI.confirm('تسجيل الخروج من لوحة المشرفين؟', { title: 'خروج', ok: 'خروج' }).then(ok => {
     if (!ok) return;
-    const done = () => { AdminSession.clear(); Adm.resetCache(); admLogin($('view'), ''); toast('تم تسجيل الخروج'); };
+    const t = AdminSession.get();
+    const done = () => { if (AdminSession.get() === t) { admEnd(''); toast('تم تسجيل الخروج'); } };
     aPost('logout').then(done, done);        // admin.logout ثم مسح توكن الأدمن فقط
   });
 };
-Views.admin = function(el, r){
-  if (!AdminSession.get()) { admLogin(el, ''); return; }
-  document.title = 'لوحة الأدمن | مِضْمَار';
-  el.innerHTML = '<div class="adm-bar"><h1>🛠️ لوحة الأدمن</h1><div class="row"><a class="btn sm" data-nav href="' + esc(location.pathname) + '">🏠 الموقع</a>' +
-    '<button class="btn sm warn" type="button" data-act="adm-logout">🚪 خروج</button></div></div><nav class="adm-nav" id="admNav" aria-label="تبويبات الأدمن"></nav><div id="admBody"></div>';
+
+/* ================= تغيير كلمة مروري ================= */
+function admPwForm(){
+  return '<div id="pwErr"></div><form data-form="adm-pw" novalidate>' + pwFld('pwCur', 'كلمة المرور الحالية', 'current-password') +
+    pwFld('pwNew', 'كلمة المرور الجديدة (8 أحرف على الأقل)', 'new-password') + pwFld('pwNew2', 'تأكيد كلمة المرور الجديدة', 'new-password') +
+    '<button class="btn pri" type="submit" style="width:100%">💾 حفظ كلمة المرور</button></form>';
+}
+Act['adm-pw'] = () => {
+  Adm.pwM = UI.modal('<div class="mhead"><h2>🔑 تغيير كلمة مروري</h2><button class="mclose" type="button" data-act="adm-modal-close" aria-label="إغلاق">✕</button></div>' + admPwForm(), { cls: 'sm', label: 'تغيير كلمة المرور' });
+};
+Forms['adm-pw'] = function(f){
+  const v = id => f.querySelector('#' + id).value, err = f.parentNode.querySelector('#pwErr'), btn = f.querySelector('button[type=submit]');
+  const fail = m => { err.innerHTML = '<div class="msg err" role="alert">' + esc(m) + '</div>'; };
+  if (btn.disabled) return;
+  if (!v('pwCur')) return fail('اكتب كلمة المرور الحالية.');
+  if (v('pwNew').length < 8) return fail(ERR.weak_password);
+  if (v('pwNew') !== v('pwNew2')) return fail('كلمتا المرور الجديدتان غير متطابقتين.');
+  btn.disabled = true;
+  aPost('changePassword', { current: v('pwCur'), next: v('pwNew') }).then(d => {
+    admStart(d);
+    if (Adm.pwM) { Adm.pwM.close(); Adm.pwM = null; }
+    toast('تم تغيير كلمة المرور ✓');
+    if (Router.cur && Router.cur.name === 'admin') Views.admin($('view'), Router.cur, true);
+  }).catch(e => {
+    btn.disabled = false;
+    if (e.code !== 'admin_auth') fail(e.code === 'network' ? errMsg(e) + ' إن رُفضت كلمتك القديمة بعدها فقد حُفظت الجديدة.' : errMsg(e));
+  });
+};
+
+/* ================= هيكل اللوحة ================= */
+function admShell(){
+  const u = AdminSession.user();
+  return '<div class="adm-bar"><div><h1>🛠️ لوحة المشرفين</h1><div class="small muted">أهلاً، <b>' + esc(u.display_name || u.username || '') + '</b>' +
+    (ROLE_AR[u.role] ? ' <span class="tag' + (u.role === 'owner' ? ' gold' : '') + '">' + ROLE_AR[u.role] + '</span>' : '') + '</div></div>' +
+    '<div class="row"><a class="btn sm" data-nav href="' + esc(location.pathname) + '">🏠 الموقع</a>' +
+    (u.must_change ? '' : '<button class="btn sm" type="button" data-act="adm-pw">🔑 تغيير كلمة مروري</button>') +
+    '<button class="btn sm warn" type="button" data-act="adm-logout">🚪 خروج</button></div></div>';
+}
+function admDraw(el){
+  if (AdminSession.user().must_change) {
+    el.innerHTML = admShell() + '<div class="panel" style="max-width:420px;margin:14px auto"><div class="msg warn">كلمة مرورك مؤقتة. اختر كلمة مرور خاصة بك للمتابعة.</div>' + admPwForm() + '</div>';
+    return;
+  }
+  el.innerHTML = admShell() + '<nav class="adm-nav" id="admNav" aria-label="تبويبات الأدمن"></nav><div id="admBody"></div>';
   Adm.show(Adm.tab, Adm.params);
+}
+/* يحدّث الاسم والدور من السيرفر، ويعيد الرسم إذا تغيّرا */
+H.adminRefresh = function(){
+  const t = AdminSession.get();
+  aPost('me').then(d => {
+    if (AdminSession.get() !== t || !d.admin) return;
+    const u = AdminSession.user();
+    const changed = ['display_name', 'role', 'must_change'].some(k => u[k] !== d.admin[k]);
+    if (!changed) return;
+    AdminSession.setUser(Object.assign({}, u, d.admin));
+    if (Router.cur && Router.cur.name === 'admin') { UI.stack.slice().forEach(m => m.close()); admDraw($('view')); }
+  }).catch(() => {});
+};
+Views.admin = function(el, r, fresh){
+  if (!AdminSession.get()) { admLogin(el, ''); return; }
+  document.title = 'لوحة المشرفين | مِضْمَار';
+  admDraw(el);
+  admExpiry();
+  if (!fresh) H.adminRefresh();
 };
 
 /* ================= تبويب: لوحة المعلومات + حالة السيرفر ================= */
@@ -2776,7 +2933,8 @@ function admOpenEditor(id){
     Adm.edId = isNew ? '' : m.id; Adm.edQ0 = m.questionsText || ''; Adm.edAttempts = +m.attempts || 0; Adm.edDirty = false; Adm.saving = false;
     const modal = UI.modal(edHTML(m, isNew), { cls: 'lg', label: 'محرر الامتحان', dismiss: false });
     Adm.edM = modal;
-    modal.onclose = () => { if (Adm.edM === modal) Adm.edM = null; };
+    modal.onclose = () => { if (Adm.edM === modal) { edDraftFlush(); Adm.edM = null; } };   // يشمل انتهاء الجلسة والخروج
+    edDraftInit(isNew ? '' : m.id);
   };
   const ensureSections = Adm.cache.sections.length ? Promise.resolve() : aPost('exams').then(d => { Adm.cache.exams = d.exams || []; Adm.cache.sections = d.sections || []; });
   ensureSections.then(() => id ? aPost('getExam', { id: id }).then(open) : open(admBlank()))
@@ -2787,11 +2945,11 @@ function edToggle(){
   if (k && o) o.hidden = k.value !== 'official';
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'edKind') edToggle(); });
-document.addEventListener('input', e => { if (Adm.edM && !Adm.edM.closed && Adm.edM.box.contains(e.target)) Adm.edDirty = true; });
+document.addEventListener('input', e => { if (Adm.edM && !Adm.edM.closed && Adm.edM.box.contains(e.target)) { Adm.edDirty = true; edDraftLater(); } });
 Act['adm-ed-close'] = () => {
   if (!Adm.edM) return;
   if (!Adm.edDirty) { Adm.edM.close(); return; }
-  UI.confirm('لديك تعديلات غير محفوظة ستضيع. إغلاق المحرر؟', { title: 'إغلاق بدون حفظ', ok: 'إغلاق', danger: true }).then(ok => { if (ok && Adm.edM) Adm.edM.close(); });
+  UI.confirm('لديك تعديلات لم تُحفظ على الخادم. ستبقى مسودة على هذا الجهاز يمكنك استعادتها. إغلاق المحرر؟', { title: 'إغلاق بدون حفظ', ok: 'إغلاق', danger: true }).then(ok => { if (ok && Adm.edM) Adm.edM.close(); });
 };
 function edBody(){
   const g = id => Adm.edM.box.querySelector('#' + id), kind = g('edKind').value, off = kind === 'official';
@@ -2807,6 +2965,61 @@ function edBody(){
   else if (q.trim()) b.questionsText = q;
   return b;
 }
+/* ================= مسودة المحرر (localStorage): لكل مشرف ولكل امتحان ================= */
+const ED_FIELDS = ['edId', 'edTitle', 'edSub', 'edSec', 'edKind', 'edStatus', 'edOpens', 'edCloses', 'edMin', 'edShuf', 'edCert', 'edSource', 'edQ'];
+function edValues(){
+  const o = {};
+  ED_FIELDS.forEach(id => { const i = Adm.edM.box.querySelector('#' + id); if (i) o[id] = i.type === 'checkbox' ? i.checked : i.value; });
+  return o;
+}
+const edSig = o => { let h = 5381; const s = JSON.stringify(o); for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h; };
+function edDraftLater(){ clearTimeout(Adm.edT); Adm.edT = setTimeout(edDraftFlush, 800); }
+function edDraftFlush(){
+  clearTimeout(Adm.edT);
+  if (!Adm.edM || !Adm.edDirty || !Adm.edKey || Adm.edHold) return;
+  const v = edValues();
+  if (!store.set(Adm.edKey, { at: Date.now(), base: Adm.edBase, qChanged: v.edQ !== Adm.edQText0, v: v }) && !Adm.edWarned) {
+    Adm.edWarned = true;
+    toast('⚠️ تعذّر حفظ المسودة على الجهاز (المساحة ممتلئة أو التخزين معطّل)');
+  }
+}
+function edDraftDrop(key){ clearTimeout(Adm.edT); if (key) store.del(key); }
+/* عند فتح المحرر: يعرض المسودة إن وُجدت ويوقف التحرير حتى يختار (حتى لا تُكتب فوقها) */
+function edDraftInit(examId){
+  const user = AdminSession.user().username, v = edValues();
+  Adm.edKey = user ? 'mdm_exam_draft_' + user + ':' + (examId || '+new') : '';
+  Adm.edBase = edSig(v); Adm.edQText0 = v.edQ; Adm.edHold = false; Adm.edWarned = false;
+  const d = Adm.edKey && store.get(Adm.edKey);
+  if (!d || !d.v || typeof d.v.edQ !== 'string') return;
+  Adm.edHold = true;
+  const form = Adm.edM.box.querySelector('form[data-form="adm-exam"]');
+  form.inert = true; form.style.opacity = '.45';
+  form.insertAdjacentHTML('beforebegin', '<div class="msg warn" id="edDraft">📝 توجد مسودة غير محفوظة على هذا الجهاز. آخر حفظ: <b class="ltr">' + esc(fmtMs(d.at, true)) + '</b>' +
+    (d.base !== Adm.edBase ? '<br>⚠️ تغيّر الامتحان على الخادم بعد كتابة المسودة، فراجع قبل الحفظ.' : '') +
+    '<div class="row" style="margin-top:8px"><button class="btn sm pri" type="button" data-act="adm-draft-use">♻️ استعادة المسودة</button>' +
+    '<button class="btn sm" type="button" data-act="adm-draft-drop">🗑 تجاهلها</button></div></div>');
+}
+function edDraftClose(){
+  const form = Adm.edM.box.querySelector('form[data-form="adm-exam"]'), bar = Adm.edM.box.querySelector('#edDraft');
+  form.inert = false; form.style.opacity = '';
+  if (bar) bar.remove();
+  Adm.edHold = false;
+}
+Act['adm-draft-use'] = () => {
+  if (!Adm.edM) return;
+  const d = store.get(Adm.edKey);
+  if (d && d.v) ED_FIELDS.forEach(id => {
+    const i = Adm.edM.box.querySelector('#' + id);
+    if (!i || d.v[id] === undefined || (id === 'edQ' && !d.qChanged)) return;   // أسئلة لم تُعدَّل: تبقى نسخة الخادم
+    if (i.type === 'checkbox') i.checked = !!d.v[id]; else i.value = d.v[id];
+  });
+  edDraftClose(); edToggle(); Adm.edDirty = true;
+  toast('استُعيدت المسودة — لا تنسَ الحفظ');
+};
+Act['adm-draft-drop'] = () => { if (!Adm.edM) return; edDraftDrop(Adm.edKey); edDraftClose(); };
+window.addEventListener('pagehide', edDraftFlush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) edDraftFlush(); });
+
 function edErrTable(errs){
   return '<div class="lb-wrap"><table class="adm-tbl"><thead><tr><th style="width:70px">السطر</th><th>الخطأ</th></tr></thead><tbody>' +
     errs.map(r => '<tr><td class="ltr">' + (+r.line || 0) + '</td><td>' + esc(r.msg) + '</td></tr>').join('') + '</tbody></table></div>';
@@ -2880,6 +3093,7 @@ function edApplyImport(mode, incoming, fileName, enc){
   ta.value = incoming.replace(/\s+$/, '');
  }
  Adm.edDirty = true;
+ edDraftFlush();
  ta.scrollTop = mode === 'replace' ? 0 : ta.scrollHeight;
  const info = edInspectQ(incoming);
  const encNote = enc && enc !== 'UTF-8' ? ' (تم تحويل ' + enc + ')' : '';
@@ -3027,8 +3241,11 @@ function doSaveExam(body, confirm){
   const b = Object.assign({}, body);
   if (confirm) b.confirm = true;
   edBusy(true);
+  edDraftFlush();
+  const draftKey = Adm.edKey;
   aPost('saveExam', b).then(res => {
     edBusy(false); Adm.edDirty = false;
+    edDraftDrop(draftKey);
     Adm.invExams(res.id || b.id);
     if (Adm.edM) Adm.edM.close();
     showSaved(res);
@@ -3389,6 +3606,98 @@ Adm.addTab({ id: 'recent', title: '🕘 النشاط', order: 80, render(ctx){
   }).catch(e => { if (admLive(ctx)) $('rcBody').innerHTML = errBlock(e, 'adm-reload'); });
 } });
 
+/* ================= تبويب: المشرفون (للمالك فقط) ================= */
+Adm.admins = [];
+function admTempPw(){
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', r = new Uint32Array(12);
+  crypto.getRandomValues(r);
+  return Array.from(r, n => a[n % a.length]).join('');
+}
+const admTempFld = () => '<div class="fld full"><label for="amPw">كلمة مرور مؤقتة</label><div class="row" style="flex-wrap:nowrap">' +
+  '<input id="amPw" type="text" class="ltrin" maxlength="100" autocomplete="off" spellcheck="false" value="' + admTempPw() + '">' +
+  '<button class="btn sm" type="button" data-act="adm-am-copy">📋 نسخ</button></div>' +
+  '<div class="hint">انسخها وأرسلها لصاحبها بطريقة خاصة. سيُطلب منه تغييرها عند أول دخول.</div></div>';
+Act['adm-am-copy'] = () => { const i = $('amPw'); if (i) copyText(i.value, 'تم النسخ ✓'); };
+function admAdminCard(a){
+  const me = a.username === AdminSession.user().username, off = a.status !== 'active';
+  const b = (act, label, extra, cls) => '<button class="btn sm ' + (cls || '') + '" type="button" data-act="' + act + '" data-u="' + esc(a.username) + '"' + (extra || '') + '>' + label + '</button>';
+  return '<article class="adm-card' + (off ? ' draft' : '') + '"><h3>' + esc(a.display_name) + (me ? ' <span class="tag mut">أنت</span>' : '') + '</h3>' +
+    '<div class="meta">اسم المستخدم: <b class="ltr">' + esc(a.username) + '</b><br>آخر دخول: <b>' + fmtAdmDt(a.last_login_at) + '</b></div>' +
+    '<div class="tags"><span class="tag' + (a.role === 'owner' ? ' gold' : '') + '">' + ROLE_AR[a.role] + '</span><span class="tag ' + (off ? 'bad' : 'ok') + '">' + (off ? '⛔ معطّل' : '✅ مفعّل') + '</span>' +
+    (a.locked ? '<span class="tag bad">🔒 مقفول مؤقتاً</span>' : '') + (a.must_change ? '<span class="tag mut">كلمة مؤقتة</span>' : '') + '</div>' +
+    (a.locked ? '<div class="row">' + b('adm-am-unlock', '🔓 فك القفل') + '</div>' : '') +
+    (me ? '' : '<div class="row">' +
+      b('adm-am-status', off ? '✅ تفعيل' : '⛔ تعطيل', ' data-s="' + (off ? 'active' : 'disabled') + '"', off ? '' : 'warn') +
+      b('adm-am-role', a.role === 'owner' ? '⬇️ جعله مشرفاً' : '⬆️ جعله مالكاً', ' data-r="' + (a.role === 'owner' ? 'supervisor' : 'owner') + '"') +
+      b('adm-am-reset', '🔑 إعادة تعيين كلمة المرور') + '</div>') + '</article>';
+}
+function admLoadAdmins(){
+  const box = $('amList');
+  if (!box) return;
+  aPost('listAdmins').then(d => {
+    Adm.admins = d.admins || [];
+    const backup = Adm.admins.filter(a => a.role === 'owner' && a.status === 'active').length < 2
+      ? '<div class="msg warn">يوجد مالك فعّال واحد فقط. أنشئ مالكاً احتياطياً باسم مستخدم مختلف.<br><button class="btn sm gold" type="button" data-act="adm-am-new" data-r="owner">➕ مالك احتياطي</button></div>' : '';
+    if ($('amList') === box) box.innerHTML = backup + Adm.admins.map(admAdminCard).join('');
+  }).catch(e => { if ($('amList') === box) box.innerHTML = errBlock(e, 'adm-reload'); });
+}
+Adm.addTab({ id: 'admins', title: '👥 المشرفون', order: 90, ownerOnly: true, render(ctx){
+  ctx.host.innerHTML = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">المشرفون</h2><span class="row">' +
+    '<button class="btn sm" type="button" data-act="adm-reload">🔄 تحديث</button><button class="btn sm pri" type="button" data-act="adm-am-new">➕ مشرف جديد</button></span></div>' +
+    '<div id="amList"><div class="sk"></div></div>';
+  admLoadAdmins();
+} });
+const admAdminName = u => (Adm.admins.find(a => a.username === u) || {}).display_name || u;
+function admAdminOp(op, body, done){
+  aPost(op, body).then(() => { toast(done); admLoadAdmins(); }).catch(e => { admErrAlert(e); admLoadAdmins(); });
+}
+function admModal(title, html){
+  Adm.amM = UI.modal('<div class="mhead"><h2>' + title + '</h2><button class="mclose" type="button" data-act="adm-modal-close" aria-label="إغلاق">✕</button></div><div id="amErr"></div>' + html, { label: title, dismiss: false });
+}
+Act['adm-am-unlock'] = b => admAdminOp('unlockAdmin', { username: b.dataset.u }, 'تم فك القفل ✓');
+Act['adm-am-new'] = b => { admModal('➕ مشرف جديد', '<form data-form="adm-am-add" class="adm-form" novalidate>' +
+  '<div class="fld"><label for="amUser">اسم المستخدم (إنجليزي)</label><input id="amUser" type="text" class="ltrin adm-inp" maxlength="32" autocapitalize="none" autocomplete="off" spellcheck="false"></div>' +
+  '<div class="fld"><label for="amName">الاسم الظاهر</label><input id="amName" type="text" maxlength="60" autocomplete="off"></div>' +
+  '<div class="fld full"><label for="amRole">الدور</label><select id="amRole"><option value="supervisor">مشرف (supervisor)</option><option value="owner">مالك (owner)</option></select></div>' +
+  admTempFld() + '<div class="full"><button class="btn pri" type="submit" style="width:100%">💾 إضافة</button></div></form>');
+  if (b.dataset.r === 'owner') $('amRole').value = 'owner';
+};
+function admSubmit(f, op, body, done){
+  const btn = f.querySelector('button[type=submit]'), err = $('amErr');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  aPost(op, body).then(() => {
+    if (Adm.amM) Adm.amM.close();
+    UI.alert(done + '<br><br>اسم المستخدم: <b class="ltr">' + esc(body.username) + '</b><br>كلمة المرور المؤقتة: <b class="ltr">' + esc(body.password) + '</b>', { title: 'تم', html: true });
+    admLoadAdmins();
+  }).catch(e => {
+    btn.disabled = false;
+    if (e.code !== 'admin_auth' && err) err.innerHTML = '<div class="msg err" role="alert">' + esc(errMsg(e)) + '</div>';
+  });
+}
+Forms['adm-am-add'] = function(f){
+  const v = id => f.querySelector('#' + id).value;
+  admSubmit(f, 'addAdmin', { username: v('amUser').trim().toLowerCase(), display_name: v('amName'), role: v('amRole'), password: v('amPw') }, 'أُضيف المشرف.');
+};
+Act['adm-am-reset'] = b => {
+  admModal('🔑 كلمة مرور جديدة لـ ' + esc(admAdminName(b.dataset.u)), '<form data-form="adm-am-reset" data-u="' + esc(b.dataset.u) + '" novalidate>' + admTempFld() +
+    '<div class="msg warn">ستنتهي جلسات هذا المشرف فوراً.</div><button class="btn pri" type="submit" style="width:100%">إعادة التعيين</button></form>');
+};
+Forms['adm-am-reset'] = function(f){
+  admSubmit(f, 'resetAdminPw', { username: f.dataset.u, password: f.querySelector('#amPw').value }, 'أُعيد تعيين كلمة المرور.');
+};
+Act['adm-am-status'] = b => {
+  const u = b.dataset.u, s = b.dataset.s, off = s === 'disabled';
+  UI.confirm(off ? 'سيُعطَّل «' + admAdminName(u) + '» وتنتهي جلساته فوراً.' : 'سيُسمح لـ «' + admAdminName(u) + '» بالدخول من جديد.',
+    { title: off ? 'تعطيل مشرف' : 'تفعيل مشرف', ok: off ? 'عطّل' : 'فعّل', danger: off })
+    .then(y => { if (y) admAdminOp('setAdminStatus', { username: u, status: s }, off ? 'تم التعطيل ✓' : 'تم التفعيل ✓'); });
+};
+Act['adm-am-role'] = b => {
+  const u = b.dataset.u, r = b.dataset.r;
+  UI.confirm('تغيير دور «' + admAdminName(u) + '» إلى ' + ROLE_AR[r] + (r === 'owner' ? '؟ سيملك إدارة كل المشرفين بمن فيهم أنت.' : '؟'), { title: 'تغيير الدور', ok: 'تأكيد', danger: true })
+    .then(y => { if (y) admAdminOp('setAdminRole', { username: u, role: r }, 'تم تغيير الدور ✓'); });
+};
+
 /* ==========================================================================
    80_boot.js — التهيئة والإقلاع (آخر جزء): يغلق الـ IIFE والسكربت والصفحة
    لا يستدعي start ولا يشغّل أي عدّاد رسمي: الدخول للامتحان بضغطة صريحة من الطالب فقط.
@@ -3397,8 +3706,10 @@ function midmarBoot(){
   applyTheme();                              // الثيم وحجم الخط المحفوظان
   $('topbar').hidden = false;
   $('app').hidden = false;
-  Router.render();                           // ?admin · ?exam=ID[#leaderboard] (مع exam1→tafsir-saadi) · #achievements · home
-  Auth.boot();                               // me بالتوكن (مسح توكن الطالب فقط عند auth) أو استئناف polling الطلب المعلّق
+  if (Session.get()) StudentRole.mark();
+  if (Router.isBare() && AdminSession.get()) history.replaceState(null, '', location.pathname + '?admin');   // جلسة مشرف نشطة
+  Router.render();                           // ?admin · ?exam=ID[#leaderboard] (مع exam1→tafsir-saadi) · #achievements · home/welcome
+  if (Router.cur.name !== 'admin') Auth.boot();   // me بالتوكن (مسح توكن الطالب فقط عند auth) أو استئناف polling الطلب المعلّق
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', midmarBoot);
 else midmarBoot();
