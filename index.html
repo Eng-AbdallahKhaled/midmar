@@ -342,15 +342,36 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
   #xstats .chip b{font-size:.98rem}
 }
 
-/* ===== زر الإعدادات في كارت الأدوات ===== */
-.xtools-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.xtools-top > .seg{flex:1 1 170px;min-width:0;margin:0}
-.xtools-top > button{flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:.86rem}
-.xset-btn{display:inline-flex;align-items:center;gap:5px;border-radius:12px;border:1px solid var(--line);
-  background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
-.xset-btn.open{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+/* ===== تنسيق كارت الأدوات والقائمة (مضغوط ومتوازن) ===== */
+#xnote .msg{margin:8px 0 0;padding:7px 11px;font-size:.82rem;line-height:1.55;border-radius:12px}
+#xctl{padding:8px 10px;margin:8px 0 10px;border-radius:14px}
+.xtools-top{display:flex;flex-direction:column;gap:6px}
+.xtools-top > .seg{display:flex;width:100%;margin:0;padding:2px;border-radius:10px}
+.xtools-top > .seg button{min-height:34px;padding:4px 10px;font-size:.88rem;line-height:1.3;white-space:nowrap;border-radius:8px}
+.xtools-actions{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.xtools-actions > button{flex:1 1 auto;min-height:36px;padding:5px 8px;font-size:.81rem;line-height:1.25;border-radius:10px;white-space:nowrap;gap:5px}
+.xtools-actions svg{flex:0 0 auto;pointer-events:none}
+#xctl .xset-btn{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#xctl .xset-btn .xset-arr{font-size:.74rem;opacity:.8;transition:transform .2s;display:inline-block}
+#xctl .xset-btn.open{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+#xctl .xset-btn.open .xset-arr{transform:rotate(180deg)}
+#xctl .xbtn-share{background:var(--soft);color:var(--pri);border-color:var(--pri)}
+#xctl .xbtn-share:hover:not(:disabled){background:var(--pri);color:var(--pri-ink)}
+#xctl .xbtn-redo{background:var(--gold-soft);color:var(--gold-ink);border-color:var(--gold)}
+#xctl .xbtn-redo:hover:not(:disabled){opacity:.9}
 .xtools-panel[hidden]{display:none!important}
-.xtools-panel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.xtools-panel{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.xtools-panel .filters{gap:5px;margin:0 0 8px}
+.xtools-panel .fbtn{min-height:32px;padding:3px 10px;font-size:.8rem;line-height:1.3}
+.xtools-panel .row{gap:6px}
+.xtools-panel .row .btn{flex:1;min-height:36px;padding:4px 10px;font-size:.84rem}
+@media (max-width:520px){
+  #xmain .q{padding:13px 14px;margin:10px 0;border-radius:15px}
+  #xmain .qhead{margin-bottom:6px}
+  #xmain .qtext{font-size:1.05rem;line-height:1.72;margin:4px 0 10px}
+  #xmain .opts{gap:7px}
+  #xmain .opt{min-height:46px;padding:8px 12px;border-radius:12px}
+}
 .tb-in{gap:4px!important}
 .tb-brand{flex:0 1 auto!important;min-width:auto!important;gap:5px!important;margin-inline-end:auto}
 .tb-btn.user{max-width:none!important;flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
@@ -4237,67 +4258,97 @@ else midmarBoot();
   }
 
   function enhanceTools(){
-    const card = document.getElementById('xctl');
-    if (!card) return;
+  const card = document.getElementById('xctl');
+  if (!card) return;
 
-    const existingTop = card.querySelector(':scope > .xtools-top');
-    if (existingTop) {
-      const btn = existingTop.querySelector('.xset-btn');
-      const pnl = card.querySelector(':scope > .xtools-panel');
-      if (btn) {
-        btn.classList.toggle('open', settingsOpen);
-        btn.setAttribute('aria-expanded', String(settingsOpen));
-      }
-      if (pnl) pnl.hidden = !settingsOpen;
+  const existingTop = card.querySelector(':scope > .xtools-top');
+  if (existingTop) {
+    const btn = existingTop.querySelector('.xset-btn');
+    const pnl = card.querySelector(':scope > .xtools-panel');
+    if (btn) {
+      btn.classList.toggle('open', settingsOpen);
+      btn.setAttribute('aria-expanded', String(settingsOpen));
+    }
+    if (pnl) pnl.hidden = !settingsOpen;
+    return;
+  }
+
+  const modeRow = card.querySelector(':scope > .seg');
+  if (!modeRow) return;
+
+  const shareBtn = card.querySelector('button[data-act="x-share"]');
+  const submitBtn = card.querySelector('button[data-act="x-submit"]');
+  const redoBtn = card.querySelector('button[data-act="x-redo"]');
+
+  const extraBtns = [shareBtn, submitBtn, redoBtn].filter(Boolean);
+  const compactLabel = extraBtns.length >= 2;
+
+  const setBtn = document.createElement('button');
+  setBtn.type = 'button';
+  setBtn.className = 'btn xset-btn' + (settingsOpen ? ' open' : '');
+  setBtn.setAttribute('aria-expanded', String(settingsOpen));
+  setBtn.setAttribute('aria-label', 'التصفية والأدوات');
+  setBtn.innerHTML =
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>' +
+    '<span>' + (compactLabel ? 'التصفية' : 'التصفية والأدوات') + '</span>' +
+    '<span class="xset-arr" aria-hidden="true">▾</span>';
+
+  if (shareBtn) {
+    shareBtn.className = 'btn xbtn-share';
+    shareBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' +
+      '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+      '<span>مشاركة</span>';
+  }
+  if (redoBtn) {
+    redoBtn.style.flex = '';
+    redoBtn.className = 'btn xbtn-redo';
+  }
+  if (submitBtn) {
+    submitBtn.style.flex = '';
+    submitBtn.className = 'btn pri xbtn-submit';
+  }
+
+  const top = document.createElement('div');
+  top.className = 'xtools-top';
+  top.appendChild(modeRow);
+
+  const actions = document.createElement('div');
+  actions.className = 'xtools-actions';
+  actions.appendChild(setBtn);
+  if (shareBtn) actions.appendChild(shareBtn);
+  if (submitBtn) actions.appendChild(submitBtn);
+  if (redoBtn) actions.appendChild(redoBtn);
+  top.appendChild(actions);
+
+  const panel = document.createElement('div');
+  panel.className = 'xtools-panel';
+  panel.hidden = !settingsOpen;
+
+  Array.from(card.children).forEach(ch => {
+    if (ch === modeRow) return;
+    if (ch.matches('.row') && !ch.querySelector('button[data-act="x-map"], button[data-act="x-result"]')) {
+      ch.remove();
       return;
     }
+    ch.querySelectorAll('button[data-act="x-fm"], button[data-act="x-fp"], #xfs').forEach(el => {
+      el.style.display = 'none';
+    });
+    panel.appendChild(ch);
+  });
 
-    const modeRow = card.querySelector(':scope > .seg');
-    if (!modeRow) return;
+  card.appendChild(top);
+  card.appendChild(panel);
 
-    const top = document.createElement('div');
-    top.className = 'xtools-top';
-
-    const setBtn = document.createElement('button');
-    setBtn.type = 'button';
-    setBtn.className = 'xset-btn' + (settingsOpen ? ' open' : '');
-    setBtn.setAttribute('aria-expanded', String(settingsOpen));
-    setBtn.textContent = '🔻 التصفية والأدوات';
-
-    const panel = document.createElement('div');
-    panel.className = 'xtools-panel';
+  setBtn.addEventListener('click', () => {
+    settingsOpen = !settingsOpen;
     panel.hidden = !settingsOpen;
-
-    const shareBtn = card.querySelector('button[data-act="x-share"]');
-    const keepOutside = [];
-
-    Array.from(card.children).forEach(ch => {
-      if (ch === modeRow) return;
-      if (ch.querySelector('button[data-act="x-submit"], button[data-act="x-redo"]')) {
-        keepOutside.push(ch);
-        return;
-      }
-      ch.querySelectorAll('button[data-act="x-fm"], button[data-act="x-fp"], #xfs').forEach(el => {
-        el.style.display = 'none';
-      });
-      panel.appendChild(ch);
-    });
-
-    top.appendChild(modeRow);
-    if (shareBtn) top.appendChild(shareBtn);
-    top.appendChild(setBtn);
-
-    card.appendChild(top);
-    card.appendChild(panel);
-    keepOutside.forEach(ch => card.appendChild(ch));
-
-    setBtn.addEventListener('click', () => {
-      settingsOpen = !settingsOpen;
-      panel.hidden = !settingsOpen;
-      setBtn.classList.toggle('open', settingsOpen);
-      setBtn.setAttribute('aria-expanded', String(settingsOpen));
-    });
-  }
+    setBtn.classList.toggle('open', settingsOpen);
+    setBtn.setAttribute('aria-expanded', String(settingsOpen));
+  });
+}
 
   function run(){
     scheduled = false;
