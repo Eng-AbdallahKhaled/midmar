@@ -178,8 +178,9 @@ td.ltr, th.ltr {
  padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--pri);border:1px solid var(--line);line-height:1.45}
 .sec.open .sec-cnt{background:var(--card);border-color:rgba(18,78,60,.18)}
 :root[data-theme="dark"] .sec.open .sec-cnt{border-color:rgba(52,179,132,.3)}
-.sec-arr{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--pri);
- display:inline-grid;place-items:center;font-size:.95rem;line-height:1;transition:transform .25s ease,background .2s,color .2s}
+.sec-arr{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--pri);
+ display:inline-grid;place-items:center;line-height:1;transition:transform .25s ease,background .2s,color .2s}
+.sec-arr svg{width:22px;height:22px;display:block;pointer-events:none}
 .sec.open .sec-arr{background:var(--pri);color:var(--pri-ink);transform:rotate(180deg)}
 .sec-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .22s ease}
 .sec.open .sec-body{grid-template-rows:1fr;opacity:1}
@@ -189,7 +190,19 @@ td.ltr, th.ltr {
  .sec-h{padding:11px 12px;gap:10px}
  .sec-t{font-size:1.05rem}
  .sec-d{font-size:.81rem}
- .sec-arr{width:30px;height:30px;font-size:.9rem}
+ .sec-arr{width:42px;height:42px;border-radius:12px}
+ .sec-arr svg{width:21px;height:21px}
+}
+.ex .when:empty{display:none}
+.ex-foot{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.ex-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 18px;
+ border-radius:12px;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:.94rem;line-height:1.3;
+ transition:background .18s}
+.ex-open svg{width:17px;height:17px;display:block;flex:0 0 auto;transition:transform .18s}
+.ex:hover .ex-open{background:var(--pri-hover)}
+.ex:hover .ex-open svg{transform:translateX(-3px)}
+@media (max-width:520px){
+ .ex-open{width:100%}
 }
 .ex{display:block;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-inline-start:5px solid var(--pri);
   border-radius:16px;padding:12px 15px;margin:10px 0;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
@@ -1118,7 +1131,8 @@ function examCard(x){
     (x.cert ? '<span class="tag">🎓 شهادة</span>' : '') +
     (off && x.shuffle ? '<span class="tag">🔀 ترتيب مخلوط</span>' : '') + '</div>' +
     '<div class="mode">' + esc(modeText(x)) + '</div>' +
-    '<div class="when">' + whenHTML(x) + '</div></a>';
+    '<div class="when">' + whenHTML(x) + '</div>' +
+    '<div class="ex-foot"><span class="ex-open">فتح الامتحان<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span></div></a>';
 }
 const OPEN_SECS_KEY = 'mdm_open_secs';
 const rawOpenSecs = sess.get(OPEN_SECS_KEY);
@@ -1148,7 +1162,7 @@ function renderHome(d){
    '<span class="sec-meta"><span class="sec-t">' + esc(sec.title) + '</span>' +
    (sec.desc ? '<span class="sec-d">' + esc(sec.desc) + '</span>' : '') +
    '<span class="sec-cnt">' + secCountLabel(exams.length) + '</span></span>' +
-   '<span class="sec-arr" aria-hidden="true">▾</span></button></h2>' +
+   '<span class="sec-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button></h2>' +
    '<div class="sec-body" id="' + bodyId + '" aria-hidden="' + (open ? 'false' : 'true') + '"><div class="sec-body-in">' +
    (exams.length ? exams.map(x => { HOME[x.id] = x; return examCard(x); }).join('') : '<div class="empty" style="margin:10px 0;padding:16px 12px">لا توجد امتحانات منشورة في هذا القسم حالياً.</div>') +
    '</div></div></section>';
