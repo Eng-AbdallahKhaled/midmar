@@ -245,39 +245,41 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 .dhikr-sel{height:100%;padding:0 6px;border:0;border-right:1px solid rgba(255,255,255,.2);
   background:transparent;color:#fff;font:inherit;font-size:.78rem;cursor:pointer;outline:none}
 .dhikr-sel.is-muted{opacity:.65}
-.dhikr-sel option{background:#1b380d;color:#fff}
+.dhikr-sel option{background:#0f4233;color:#fff}
+:root[data-theme="dark"] .dhikr-sel option{background:#0a2920;color:#e8edea}
 /* ===== إظهار الاسم كامل بدون تصغير الزراير ===== */
-.tb-in{gap:4px!important}
-.tb-brand{flex:0 1 auto!important;min-width:auto!important;gap:5px!important}
-.tb-user,.tb-chip,.tb-pill{max-width:none!important;flex:0 0 auto!important;white-space:nowrap!important}
-.tb-user span,.tb-chip span,.tb-pill span{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+.tb-in{gap:4px;flex-wrap:wrap}
+.tb-brand{flex:1 1 auto;min-width:0;gap:5px}
+.tb-btn.user{max-width:100%;flex:0 0 auto;white-space:nowrap}
 
 /* ===== طيّ شريط الإحصائيات (.xstats) لسطر رفيع ===== */
-.xstats-bar{display:none;align-items:center;justify-content:space-between;gap:8px;
-  cursor:pointer;user-select:none;padding:2px 4px;font-size:.92rem;font-weight:700}
+.xstats-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;user-select:none;padding:2px 4px;font-size:.9rem;font-weight:700}
 .xstats-bar .xs-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .xstats-bar .xs-sep{opacity:.45}
+.xstats-bar .xs-low{background:#b91c1c;color:#fff;padding:0 8px;border-radius:999px;font-weight:800}
+.xstats-bar .xs-err{background:#b91c1c;color:#fff;padding:1px 9px;border-radius:999px;border:0;
+  font-weight:700;font-size:.78rem;cursor:pointer}
 .xstats-bar .xs-arr{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   width:28px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.22);
   background:rgba(255,255,255,.1);font-size:.82rem;transition:transform .2s}
-.xstats.is-min .xstats-bar{display:flex}
 .xstats.is-min > :not(.xstats-bar){display:none!important}
-.xstats:not(.is-min) .xstats-bar{display:flex;margin-bottom:6px;padding-bottom:4px;
-  border-bottom:1px solid rgba(255,255,255,.12);opacity:.85}
-.xstats:not(.is-min) .xstats-bar .xs-info{visibility:hidden}
+.xstats:not(.is-min) .xstats-bar{margin-bottom:6px;padding-bottom:4px;
+  border-bottom:1px solid rgba(255,255,255,.12);opacity:.9}
 .xstats:not(.is-min) .xstats-bar .xs-arr{transform:rotate(180deg)}
 
 /* ===== زر الإعدادات في كارت الأدوات ===== */
-.xtools-top{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
-.xtools-top > :first-child{flex:1;min-width:0}
-.xset-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
-  padding:8px 12px;border-radius:12px;border:1px solid var(--line);
-  background:var(--bg);color:var(--ink);font-weight:700;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.xtools-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.xtools-top > .seg{flex:1 1 170px;min-width:0;margin:0}
+.xtools-top > button{flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:.86rem}
+.xset-btn{display:inline-flex;align-items:center;gap:5px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
 .xset-btn.open{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .xtools-panel[hidden]{display:none!important}
 .xtools-panel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.xtools-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.xtools-top button{padding:7px 10px!important;font-size:.82rem!important}
+.tb-in{gap:4px!important}
+.tb-brand{flex:0 1 auto!important;min-width:auto!important;gap:5px!important;margin-inline-end:auto}
+.tb-btn.user{max-width:none!important;flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 </head>
 <body>
@@ -1099,7 +1101,7 @@ function attemptPanel(x, d){
   } else if (a.pending) {
     h += '<div class="msg ok">✅ تم تسليم محاولتك. ستظهر نتيجتك وترتيبك بعد انتهاء المسابقة.</div>';
   } else {
-    h += '<div class="msg ok">✅ أنهيت محاولتك' + (a.score !== undefined ? ': الدرجة <b>' + (+a.score || 0) + ' / ' + total + '</b>' : '.') +
+    h += '<div class="msg ok">✅ أنهيت محاولتك' + (a.score !== undefined && a.score !== null ? ': الدرجة <b>' + (+a.score || 0) + ' / ' + total + '</b>' : '.') +
       (a.endMs ? '<br>انتهت: <span class="ltr">' + esc(fmtMs(a.endMs)) + '</span>' : '') + '</div>';
   }
   return h + '<div id="exBtns" class="row"></div></div>';
@@ -2571,7 +2573,7 @@ const Adm = {
     Adm.tab = 'dash'; Adm.params = {};
   },
   invExams(id){
-    Adm._dash = null; Adm._examsLoaded = false; Adm._secsLoaded = false;
+    Adm._dash = null; Adm._examsLoaded = false; Adm._secsLoaded = false; Adm._recCache = {};
     if (id) {
       delete Adm._resCache[id]; delete Adm._delCache[id]; delete Adm._examCache[id];
       delete State.examMeta[id];
@@ -2956,12 +2958,15 @@ Act['adm-exam-close'] = b => {
     }).catch(e => { if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّرت العملية' }); });
   });
 };
-function admRegrade(id, after){
+function admRegrade(id, after, onFail){
   return aPost('regrade', { id: id }).then(r => {
-    delete Adm._resCache[id]; Adm._dash = null;
+    delete Adm._resCache[id]; Adm._dash = null; Adm._recCache = {};
     UI.alert('حُدِّث <b>' + (+r.updated || 0) + '</b> صفاً، وتغيّرت درجة <b>' + (+r.changed || 0) + '</b> متسابق.', { title: '✅ اكتملت إعادة التصحيح', html: true });
     if (after) after();
-  }).catch(e => { if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّرت إعادة التصحيح' }); });
+  }).catch(e => {
+    if (onFail) onFail(e);
+    if (e.code !== 'admin_auth') UI.alert(errMsg(e), { title: 'تعذّرت إعادة التصحيح' });
+  });
 }
 Act['adm-exam-regrade'] = b => {
   UI.confirm('ستُعاد حسابات الدرجة والمجاب والدقة لكل المحاولات الرسمية المحفوظة بمفتاح الإجابات الحالي. قد تتغيّر درجات بعض المتسابقين. متابعة؟',
@@ -3433,7 +3438,11 @@ function showSaved(res){
 }
 Act['adm-sv-regrade'] = b => {
   b.disabled = true; b.textContent = '⏳ جارٍ إعادة التصحيح…';
-  admRegrade(b.dataset.id, () => { const el = $('svRg'); if (el) el.outerHTML = '<div class="msg ok">✅ تمت إعادة التصحيح.</div>'; });
+  admRegrade(
+    b.dataset.id,
+    () => { const el = $('svRg'); if (el) el.outerHTML = '<div class="msg ok">✅ تمت إعادة التصحيح.</div>'; },
+    () => { b.disabled = false; b.textContent = '🔁 تشغيل إعادة التصحيح الآن'; }
+  );
 };
 
 
@@ -3654,7 +3663,10 @@ function admLoadResults(id, force){
     Adm._resCache[id] = d;
     if (!$('rsBody') || ($('rsSel') && $('rsSel').value !== id)) return;
     admRenderResultsBody(d);
-  }).catch(e => { if ($('rsBody')) box.innerHTML = errBlock(e, 'adm-reload'); });
+  }).catch(e => {
+    if (!$('rsBody') || ($('rsSel') && $('rsSel').value !== id)) return;
+    box.innerHTML = errBlock(e, 'adm-reload');
+  });
 }
 Adm.addTab({ id: 'results', title: '📊 النتائج', order: 60, render(ctx){
   const draw = () => {
@@ -3700,7 +3712,10 @@ function admLoadDeleted(id, force){
     Adm._delCache[id] = d;
     if (!$('dlBody') || ($('dlSel') && $('dlSel').value !== id)) return;
     admRenderDeletedBody(d);
-  }).catch(e => { if ($('dlBody')) box.innerHTML = errBlock(e, 'adm-reload'); });
+  }).catch(e => {
+    if (!$('dlBody') || ($('dlSel') && $('dlSel').value !== id)) return;
+    box.innerHTML = errBlock(e, 'adm-reload');
+  });
 }
 Adm.addTab({ id: 'deleted', title: '🗑 الأسئلة المحذوفة', order: 70, render(ctx){
   const draw = () => {
@@ -3728,7 +3743,7 @@ Act['adm-q-restore'] = b => {
       } else done();
     }).catch(e => {
       b.disabled = false;
-      if (e.code === 'bad_state' || e.code === 'not_found') UI.alert(errMsg(e), { title: 'لم يُسترجع السؤال' }).then(() => admLoadDeleted(id));
+      if (e.code === 'bad_state' || e.code === 'not_found') UI.alert(errMsg(e), { title: 'لم يُسترجع السؤال' }).then(() => admLoadDeleted(id, true));
       else admErrAlert(e);
     });
   });
@@ -3964,16 +3979,14 @@ const Dhikr = (function(){
     const slot = Math.floor(now / intervalMs), into = now - slot * intervalMs;
     if (minKey !== seenMin && into < C.graceMs) {
       seenMin = minKey;
-      const idx = (intervalMs === 5 * 60000)
-        ? (Math.floor(minKey / 5) % C.tracks.length)
-        : (Math.floor((minKey % 60) / 10) % C.tracks.length);
+      const idx = slot % C.tracks.length;
       ring(idx, minKey);
     }
     timer = setTimeout(tick, Math.min(15000, intervalMs - into + 50));
   }
 
   function fixTb(){
-    if (!on) { document.documentElement.style.removeProperty('--tb'); return; }
+    if (!on || $('dhikr').hidden) { document.documentElement.style.removeProperty('--tb'); return; }
     const tb = $('topbar');
     if (tb && !tb.hidden) {
       document.documentElement.style.setProperty('--tb', Math.max(0, Math.floor(tb.getBoundingClientRect().height) - 1) + 'px');
@@ -3983,9 +3996,11 @@ const Dhikr = (function(){
 
   function sync(){
     const name = Router.cur ? Router.cur.name : '';
-    const ok = C.enabled && C.tracks.length > 0;
+    const ok = C.enabled && C.tracks.length > 0 && name !== 'admin';
+    const inScope = C.scope === 'all' || name === 'exam';
     const showBar = ok && name === 'exam';
-    on = ok;
+    on = ok && inScope;
+    if (!on) audio.pause();
     $('dhikr').hidden = !showBar;
     document.documentElement.classList.toggle('has-dhikr', showBar);
     fixTb();
@@ -4016,98 +4031,176 @@ else midmarBoot();
 </script>
 <script>
 (function(){
-  let statsMin = true;   // يبدأ شريط الدرجة مطويّاً لسطر رفيع
+  let statsMin = true;
   let settingsOpen = false;
+  let scheduled = false;
+
+  function makeSep(){
+    const s = document.createElement('span');
+    s.className = 'xs-sep';
+    s.textContent = '•';
+    return s;
+  }
 
   function enhanceXstats(){
     const box = document.querySelector('.xstats');
     if (!box) return;
-    if (!box.querySelector('.xstats-bar')) {
-      const bar = document.createElement('div');
+
+    let bar = box.querySelector(':scope > .xstats-bar');
+    if (!bar) {
+      bar = document.createElement('div');
       bar.className = 'xstats-bar';
       bar.innerHTML = '<div class="xs-info"></div><span class="xs-arr" title="إظهار / إخفاء التفاصيل">▾</span>';
-      bar.addEventListener('click', () => {
+      bar.addEventListener('click', e => {
+        if (e.target.closest('.xs-err')) {
+          const pill = box.querySelector('#xPill');
+          if (pill && pill.classList.contains('err')) pill.click();
+          return;
+        }
         statsMin = !statsMin;
         box.classList.toggle('is-min', statsMin);
+        updateXstatsInfo(box);
       });
       box.prepend(bar);
     }
-    box.classList.toggle('is-min', statsMin);
 
-    const info = box.querySelector('.xs-info');
+    if (box.classList.contains('is-min') !== statsMin) {
+      box.classList.toggle('is-min', statsMin);
+    }
+    updateXstatsInfo(box);
+  }
+
+  function updateXstatsInfo(box){
+    const info = box.querySelector(':scope > .xstats-bar .xs-info');
     if (!info) return;
-    const nums = Array.from(box.querySelectorAll('b, strong, .val'))
-      .map(el => el.textContent.trim()).filter(Boolean);
-    const saved = box.textContent.includes('تم الحفظ') ? '✅ تم الحفظ' : '';
-    const parts = [];
-    if (nums[0]) parts.push(nums[0]);
-    const pct = Array.from(box.querySelectorAll('*')).find(el => /^\d{1,3}%$/.test(el.textContent.trim()));
-    if (pct) parts.push(pct.textContent.trim());
-    if (saved) parts.push(saved);
-    info.innerHTML = parts.map(p => '<span>' + p + '</span>').join('<span class="xs-sep">•</span>');
+
+    const items = [];
+    if (!statsMin) {
+      items.push({ t: 'إخفاء التفاصيل', cls: '' });
+    } else {
+      const chips = Array.from(box.querySelectorAll('.chips .chip'));
+      const firstVal = chips[0] && chips[0].querySelector('b');
+      if (firstVal && firstVal.textContent.trim()) {
+        items.push({ t: firstVal.textContent.trim(), cls: '' });
+      }
+
+      const timer = box.querySelector('#xTimer');
+      if (timer && timer.textContent.trim()) {
+        const chip = box.querySelector('#xTimerChip');
+        items.push({
+          t: '⏱️ ' + timer.textContent.trim(),
+          cls: chip && chip.classList.contains('low') ? 'xs-low' : ''
+        });
+      } else if (chips[2]) {
+        const pctVal = chips[2].querySelector('b');
+        const pt = pctVal ? pctVal.textContent.trim() : '';
+        if (/^\d{1,3}%$/.test(pt)) items.push({ t: pt, cls: '' });
+      }
+
+      const pill = box.querySelector('#xPill');
+      if (pill && pill.textContent.trim()) {
+        const isErr = pill.classList.contains('err');
+        items.push({
+          t: isErr ? '⚠️ فشل الحفظ — أعد المحاولة' : pill.textContent.trim(),
+          cls: isErr ? 'xs-err' : '',
+          btn: isErr
+        });
+      }
+    }
+
+    const sig = JSON.stringify(items);
+    if (info.dataset.sig === sig) return;
+    info.dataset.sig = sig;
+
+    info.textContent = '';
+    items.forEach((it, i) => {
+      if (i > 0) info.appendChild(makeSep());
+      const el = document.createElement(it.btn ? 'button' : 'span');
+      if (it.btn) el.type = 'button';
+      if (it.cls) el.className = it.cls;
+      el.textContent = it.t;
+      info.appendChild(el);
+    });
   }
 
   function enhanceTools(){
-    const modeBtn = Array.from(document.querySelectorAll('button'))
-      .find(b => b.textContent.trim() === 'سؤال بسؤال');
-    if (!modeBtn) return;
-    const card = modeBtn.closest('.card, .xtools, .toolbar, div[class]');
-    if (!card || card.dataset.enhanced === '1') return;
+    const card = document.getElementById('xctl');
+    if (!card) return;
 
-    const modeRow = modeBtn.parentElement;
-    if (!modeRow || modeRow === card) return;
+    const existingTop = card.querySelector(':scope > .xtools-top');
+    if (existingTop) {
+      const btn = existingTop.querySelector('.xset-btn');
+      const pnl = card.querySelector(':scope > .xtools-panel');
+      if (btn) {
+        btn.classList.toggle('open', settingsOpen);
+        btn.setAttribute('aria-expanded', String(settingsOpen));
+      }
+      if (pnl) pnl.hidden = !settingsOpen;
+      return;
+    }
 
-    card.dataset.enhanced = '1';
+    const modeRow = card.querySelector(':scope > .seg');
+    if (!modeRow) return;
+
     const top = document.createElement('div');
     top.className = 'xtools-top';
 
-    // زر أدوات الامتحان 
     const setBtn = document.createElement('button');
     setBtn.type = 'button';
-    setBtn.className = 'xset-btn';
-    setBtn.innerHTML = '🔻 التصفية والأدوات';
+    setBtn.className = 'xset-btn' + (settingsOpen ? ' open' : '');
+    setBtn.setAttribute('aria-expanded', String(settingsOpen));
+    setBtn.textContent = '🔻 التصفية والأدوات';
 
     const panel = document.createElement('div');
     panel.className = 'xtools-panel';
     panel.hidden = !settingsOpen;
 
-    // البحث عن زر «مشاركة» لنقله في السطر العلوي بجانب «سؤال بسؤال»
-    const shareBtn = Array.from(card.querySelectorAll('button'))
-      .find(b => b.textContent.includes('مشاركة'));
+    const shareBtn = card.querySelector('button[data-act="x-share"]');
+    const keepOutside = [];
 
-    const children = Array.from(card.children);
-    children.forEach(ch => {
+    Array.from(card.children).forEach(ch => {
       if (ch === modeRow) return;
-      const txt = ch.textContent || '';
-      if (txt.includes('الخط') && txt.includes('أ-') && txt.includes('أ+') && ch.children.length <= 4) {
-        ch.style.display = 'none';
+      if (ch.querySelector('button[data-act="x-submit"], button[data-act="x-redo"]')) {
+        keepOutside.push(ch);
+        return;
       }
+      ch.querySelectorAll('button[data-act="x-fm"], button[data-act="x-fp"], #xfs').forEach(el => {
+        el.style.display = 'none';
+      });
       panel.appendChild(ch);
     });
 
     top.appendChild(modeRow);
-    if (shareBtn) {
-      shareBtn.style.flex = '0 0 auto';
-      top.appendChild(shareBtn);
-    }
+    if (shareBtn) top.appendChild(shareBtn);
     top.appendChild(setBtn);
 
     card.appendChild(top);
     card.appendChild(panel);
+    keepOutside.forEach(ch => card.appendChild(ch));
 
     setBtn.addEventListener('click', () => {
       settingsOpen = !settingsOpen;
       panel.hidden = !settingsOpen;
       setBtn.classList.toggle('open', settingsOpen);
+      setBtn.setAttribute('aria-expanded', String(settingsOpen));
     });
   }
 
-  const mo = new MutationObserver(() => {
+  function run(){
+    scheduled = false;
     enhanceXstats();
     enhanceTools();
-  });
+  }
+
+  function schedule(){
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(run);
+  }
+
+  const mo = new MutationObserver(schedule);
   mo.observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => { enhanceXstats(); enhanceTools(); }, 300);
+  setTimeout(run, 150);
 })();
 </script>
 </body>
