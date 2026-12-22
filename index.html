@@ -1711,6 +1711,9 @@ function scoreVal(){
   return s.c;
 }
 function localComplete(){ return stats().a === X.qs.length; }
+function isPartialLocked(){
+  return !X.official && X.locked && !X.redo && stats().a < X.qs.length;
+}
 
 /* ---------- التخزين المحلي للمحاولة (لا يمسح أي مفتاح قديم) ---------- */
 function saveLocal(x){
@@ -1771,10 +1774,17 @@ function loadLocal(x){
     }
     x.deadline = x.done ? 0 : (+(x.attempt && x.attempt.deadlineMs) || 0);
   } else {
+    const srv = (x.attempt && x.attempt.answers) || {};
+    let srvCount = 0;
+    Object.keys(srv).forEach(k => {
+      const q = x.byId[k], v = +srv[k];
+      if (q && Number.isInteger(v) && v >= 0 && v < q.o.length) { x.ans[k] = v; srvCount++; }
+    });
+    x.serverHasAns = srvCount > 0;
     const sa = saved.ans || {};
     Object.keys(sa).forEach(k => {
       const q = x.byId[k], v = sa[k];
-      if (q && Number.isInteger(v) && v >= 0 && v < q.o.length) x.ans[k] = v;
+      if (q && x.ans[k] === undefined && Number.isInteger(v) && v >= 0 && v < q.o.length) x.ans[k] = v;
     });
     x.syncedSig = saved.syncedSig || '';
     if (!x.startMs) x.startMs = +saved.startMs || 0;
@@ -1819,6 +1829,7 @@ function beginRun(ex, d, route, mode){
     route: route, ans: {}, dirty: {}, pending: {}, pos: 0, filter: 'all', view: [],
     done: a.status === 'done', locked: !official && a.status === 'done', redo: false, review: mode === 'review',
     timeUp: false, graceOver: false, wantDone: false, blocked: false, fixedStart: false, shown: false, migrated: 0,
+    serverHasAns: false, backfillTried: false,
     startMs: +a.startMs || 0, endMs: +a.endMs || 0, deadline: 0, syncedSig: '', mapM: null
   };
   qs.forEach(q => { X.byId[q.id] = q; });
@@ -1828,19 +1839,25 @@ function beginRun(ex, d, route, mode){
   renderRun();
   if (X.migrated) toast('تم نقل تقدّمك السابق (' + X.migrated + ' سؤال) ✓');
   if (X.official) { if (X.wantDone || Object.keys(X.dirty).length) queueSync(true); }
-  else if (!X.locked) queueSync(true);
+  else if (!X.locked || (!X.serverHasAns && stats().a > 0)) queueSync(true);
   if (X.official && X.done && revealed() && !X.shown) { X.shown = false; }
 }
 
 /* ---------- المزامنة: طابور محلي + شارة حالة + إعادة محاولة ---------- */
+function needPracticeBackfill(x){
+  if (!x || x.official || x.redo || !x.locked || x.serverHasAns || x.backfillTried) return false;
+  const a = Object.keys(x.ans).length;
+  return a > 0 && a === Number((x.attempt || {}).answered || 0);
+}
 function pendingWork(){
   if (!X) return false;
   if (X.official) return X.done ? false : (Object.keys(X.dirty).length > 0 || X.wantDone);
-  if (X.redo || X.locked) return false;
+  if (X.redo) return false;
+  if (X.locked) return needPracticeBackfill(X);
   const s = stats();
   return s.a > 0 && practiceSig() !== X.syncedSig;
 }
-function practiceSig(){ const s = stats(); return [s.a, s.c, X.startMs, X.endMs].join('|'); }
+function practiceSig(){ const s = stats(); return ['v2', s.a, s.c, X.startMs, X.endMs].join('|'); }
 function setPill(state, msg){
   Sync.pill = state; Sync.msg = msg || '';
   const el = $('xPill');
@@ -1873,14 +1890,15 @@ function runSync(){
     body = { exam: x.id, answers: sent };
     if (x.wantDone) body.done = true;
   } else {
-    if (x.redo || x.locked) { setPill('ok'); return; }
+    const backfill = needPracticeBackfill(x);
+    if (x.redo || (x.locked && !backfill)) { setPill('ok'); return; }
     const s = stats(), total = x.qs.length;
     if (!s.a) { setPill('ok'); return; }
-    if (!x.startMs) x.startMs = nowS();
+    if (!x.startMs) x.startMs = x.endMs || nowS();
     if (s.a === total && !x.endMs) x.endMs = nowS();
     sig = practiceSig();
-    if (sig === x.syncedSig) { setPill('ok'); return; }
-    body = { exam: x.id, total: total, answered: s.a, score: s.c, startMs: x.startMs };
+    if (!backfill && sig === x.syncedSig) { setPill('ok'); return; }
+    body = { exam: x.id, total: total, answered: s.a, score: s.c, startMs: x.startMs, answers: x.ans };
     if (s.a === total) body.endMs = x.endMs;
     saveLocal(x);
   }
@@ -1899,10 +1917,24 @@ function syncOk(x, res, body, sig, sent){
     saveLocal(x);
     if (res.finished || res.locked || (res.attempt && res.attempt.status === 'done')) { officialFinished(x); return; }
   } else {
-    x.syncedSig = sig;
+    let added = false;
+    const srvAns = res.attempt && res.attempt.answers;
+    if (srvAns && typeof srvAns === 'object') {
+      const keys = Object.keys(srvAns);
+      if (keys.length) x.serverHasAns = true;
+      keys.forEach(k => {
+        const q = x.byId[k], v = +srvAns[k];
+        if (q && x.ans[k] === undefined && Number.isInteger(v) && v >= 0 && v < q.o.length) {
+          x.ans[k] = v; added = true;
+        }
+      });
+    }
+    if (res.saved && body.answers && Object.keys(body.answers).length) x.serverHasAns = true;
+    if (x.locked && !x.serverHasAns && !res.backfilled) x.backfillTried = true;
+    x.syncedSig = (added && X === x) ? practiceSig() : sig;
     if (res.locked) x.locked = true;
     saveLocal(x);
-    if (alive() && X === x) { renderCtl(); renderNote(); }
+    if (alive() && X === x) { renderStats(); renderCtl(); renderNote(); if (added) renderMain(); }
   }
   if (X !== x) return;
   setPill(pendingWork() ? 'pend' : 'ok');
@@ -2030,12 +2062,18 @@ function renderStats(){
   } else if (X.official && !revealed()) {
     chips = '<div class="chip"><b>' + s.a + ' / ' + total + '</b><span>أسئلة مجابة</span></div><div class="chip"><b>✓</b><span>تم التسليم</span></div>';
   } else {
-    chips = '<div class="chip"><b>' + scoreVal() + ' / ' + total + '</b><span>الدرجة</span></div>' +
-      '<div class="chip"><b>' + s.a + ' / ' + total + '</b><span>أسئلة مجابة</span></div>' +
-      '<div class="chip"><b>' + (s.acc === null ? '—' : s.acc + '%') + '</b><span>نسبة الدقة</span></div>';
-  }
-  el.innerHTML = '<div class="chips">' + chips + '</div><div class="bar" aria-hidden="true"><i style="width:' + (total ? s.a * 100 / total : 0) + '%"></i></div>' +
-    '<div style="text-align:center;max-width:880px;margin:0 auto"><button type="button" class="xpill" id="xPill"></button></div>';
+  const at = X.attempt || {}, pl = isPartialLocked();
+  const dispA = pl ? (typeof at.answered === 'number' ? at.answered : total) : s.a;
+  const dispAcc = pl
+    ? (typeof at.acc === 'number' ? at.acc + '%' : (dispA ? Math.round(scoreVal() * 100 / dispA) + '%' : '—'))
+    : (s.acc === null ? '—' : s.acc + '%');
+  chips = '<div class="chip"><b>' + scoreVal() + ' / ' + total + '</b><span>الدرجة</span></div>' +
+    '<div class="chip"><b>' + dispA + ' / ' + total + '</b><span>أسئلة مجابة</span></div>' +
+    '<div class="chip"><b>' + dispAcc + '</b><span>نسبة الدقة</span></div>';
+}
+const barA = isPartialLocked() ? (typeof (X.attempt || {}).answered === 'number' ? X.attempt.answered : total) : s.a;
+el.innerHTML = '<div class="chips">' + chips + '</div><div class="bar" aria-hidden="true"><i style="width:' + (total ? barA * 100 / total : 0) + '%"></i></div>' +
+  '<div style="text-align:center;max-width:880px;margin:0 auto"><button type="button" class="xpill" id="xPill"></button></div>';
   setPill(Sync.pill, Sync.msg);
   tickRun();
 }
@@ -2120,8 +2158,9 @@ function cardHTML(q){
   if (interactive && !X.official) h += '<div class="act"><button class="btn pri conf" type="button"' + (sel === undefined ? ' disabled' : '') + '>✔ تأكيد الإجابة</button></div>';
   if (graded && !interactive) {
     const none = chosen === undefined, ok = !none && chosen === q.a;
+    const noSaved = none && !X.official && X.locked && !X.redo && !X.serverHasAns && Object.keys(X.ans).length < X.qs.length;
     h += '<div class="exp ' + (none ? 'none' : ok ? 'ok' : 'bad') + '"><h4>' +
-      (none ? 'لم تُجب عن هذا السؤال' : ok ? '✅ إجابة صحيحة! أحسنت بارك الله فيك.' : '❌ إجابة خاطئة') + '</h4>' +
+      (noSaved ? 'ℹ️ إجابتك السابقة غير محفوظة على هذا الجهاز' : none ? 'لم تُجب عن هذا السؤال' : ok ? '✅ إجابة صحيحة! أحسنت بارك الله فيك.' : '❌ إجابة خاطئة') + '</h4>' +
       '<p><b>الإجابة الصحيحة:</b> ' + (q.t === 'tf' ? '' : esc(L4[q.a] || '') + ') ') + esc(q.o[q.a]) + '</p>' +
       (q.c ? '<p class="fix">📘 <b>' + (q.t === 'tf' && q.a === 1 ? 'التصويب' : 'الشرح') + ':</b> ' + esc(q.c) + '</p>' : '') + '</div>';
   }
@@ -2251,7 +2290,7 @@ function openMap(){
   const m = UI.modal('<div class="mhead"><h2>🔢 خريطة الأسئلة</h2><button class="mclose" type="button" data-act="x-mapclose" aria-label="إغلاق">✕</button></div>' +
     '<div class="legend">' + (gr ? '<span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>صحيحة</span><span><i style="background:var(--bad-bg);border-color:var(--bad)"></i>خاطئة</span>'
       : '<span><i style="background:var(--soft);border-color:var(--pri)"></i>مجاب</span>') +
-    '<span><i></i>لم يُجب عنها</span><span><i style="outline:2px solid var(--gold)"></i>الحالي</span></div>' +
+    '<span><i></i>' + (isPartialLocked() ? 'غير محفوظ محلياً' : 'لم يُجب عنها') + '</span><span><i style="outline:2px solid var(--gold)"></i>الحالي</span></div>' +
     '<div class="grid">' + grid + '</div>', { label: 'خريطة الأسئلة' });
   m.el.classList.add('sheet');
   X.mapM = m;
@@ -2274,12 +2313,15 @@ function startEnd(){
   return { st: +at.startMs || X.startMs || 0, en: +at.endMs || X.endMs || 0 };
 }
 function summaryText(){
-  const s = stats(), total = X.qs.length, sc = scoreVal(), t = startEnd();
+  const s = stats(), total = X.qs.length, sc = scoreVal(), t = startEnd(), at = X.attempt || {};
+  const partial = !X.official && X.locked && !X.redo && s.a < total;
+  const dispA = partial && typeof at.answered === 'number' ? at.answered : s.a;
+  const dispAcc = partial && typeof at.acc === 'number' ? at.acc : s.acc;
   const both = s.tfn && s.tfn < total && localComplete();
   return '🕌 نتيجة ' + (X.name || 'المتسابق') + ' في ' + X.ex.title + '\n' +
     '🏆 الدرجة: ' + sc + ' من ' + total + ' (' + Math.round(sc * 100 / total) + '%)\n' +
     (both ? '📝 صح أم خطأ: ' + s.ct + ' / ' + s.tfn + ' · اختر الإجابة: ' + s.cm + ' / ' + (total - s.tfn) + '\n' : '') +
-    '📊 أجاب عن ' + s.a + ' سؤالاً' + (s.acc !== null && !X.official ? ' بدقة ' + s.acc + '%' : '') + '\n' +
+    '📊 أجاب عن ' + dispA + ' سؤالاً' + (dispAcc !== null && !X.official ? ' بدقة ' + dispAcc + '%' : '') + '\n' +
     (t.st ? '⏱️ وقت البدء: ' + fmtMs(t.st, true) + '\n' : '') + (t.en ? '🏁 وقت الانتهاء: ' + fmtMs(t.en, true) + '\n' : '') +
     '✨ عبر منصة مِضْمَار\n🔗 ' + examUrl();
 }
@@ -2310,10 +2352,13 @@ function openResult(){
       '<div class="msg ok" style="margin-top:10px">✅ تم تسليم محاولتك (' + s.a + ' من ' + total + ' سؤالاً). تظهر الدرجة والترتيب بعد انتهاء المسابقة.</div>';
   } else {
     const sc = scoreVal(), p = Math.round(sc * 100 / total), g = grade(p), full = localComplete() || X.official;
+    const at = X.attempt || {}, partial = !X.official && X.locked && !X.redo && s.a < total;
+    const dispA = partial && typeof at.answered === 'number' ? at.answered : s.a;
+    const dispAcc = partial && typeof at.acc === 'number' ? at.acc : s.acc;
     body = '<div class="score-card"><div style="color:var(--muted);font-weight:700">' + esc(X.name || 'المتسابق') + '</div>' +
       '<div class="big">' + sc + ' / ' + total + '</div>' +
-      '<div style="font-size:1.1rem;font-weight:700">نسبة الدرجة: ' + I + p + '%' + J + (s.acc !== null && !X.official ? ' · دقة الإجابات: ' + I + s.acc + '%' + J : '') + '</div>' +
-      '<div class="grade">' + esc(g[0]) + '</div><p style="margin:6px 0">' + esc(s.a === total || X.official ? g[1] : 'أجبت عن ' + s.a + ' من ' + total + ' سؤالاً، تابع بهدوء ولا تستعجل.') + '</p>' +
+      '<div style="font-size:1.1rem;font-weight:700">نسبة الدرجة: ' + I + p + '%' + J + (dispAcc !== null && !X.official ? ' · دقة الإجابات: ' + I + dispAcc + '%' + J : '') + '</div>' +
+      '<div class="grade">' + esc(g[0]) + '</div><p style="margin:6px 0">' + esc(dispA === total || X.official ? g[1] : 'أجبت عن ' + dispA + ' من ' + total + ' سؤالاً، تابع بهدوء ولا تستعجل.') + '</p>' +
       (full && s.tfn && s.tfn < total ? '<div class="break"><div><b>' + s.ct + ' / ' + s.tfn + '</b>صح أم خطأ</div><div><b>' + s.cm + ' / ' + (total - s.tfn) + '</b>اختر الإجابة</div><div><b>' + s.a + '</b>أسئلة مجابة</div></div>' : '');
   }
   body += '<div class="res-times"><div>⏱️ <b>وقت البدء:</b> <span class="ltr">' + esc(t.st ? fmtMs(t.st, true) : '—') + '</span></div>' +
