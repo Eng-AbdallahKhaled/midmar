@@ -3951,9 +3951,11 @@ const Dhikr = (function(){
 
   function sync(){
     const name = Router.cur ? Router.cur.name : '';
-    on = C.enabled && C.tracks.length > 0 && name !== 'admin' && (C.scope === 'all' || name === 'exam');
-    $('dhikr').hidden = !on;
-    document.documentElement.classList.toggle('has-dhikr', on);
+    const showBar = C.enabled && C.tracks.length > 0 && name === 'exam';
+    const playAdmin = C.enabled && C.tracks.length > 0 && name === 'admin';
+    on = showBar || playAdmin;
+    $('dhikr').hidden = !showBar;
+    document.documentElement.classList.toggle('has-dhikr', showBar);
     fixTb();
     if (!on) { audio.pause(); $('dhikrTxt').classList.remove('show'); }
     tick();
