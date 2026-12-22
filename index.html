@@ -547,7 +547,14 @@ UI.modal = function(html, opt){
   document.body.appendChild(ov);
   const box = ov.firstElementChild;
   const m = {
-    el: ov, box: box, closed: false, dismiss: opt.dismiss !== false, onclose: null,
+    el: ov, box: box, closed: false, dismiss: opt.dismiss !== false,
+    onDismiss: typeof opt.onDismiss === 'function' ? opt.onDismiss : null,
+    onclose: null,
+    requestClose(){
+      if (m.closed) return;
+      if (m.onDismiss) m.onDismiss();
+      else m.close();
+    },
     close(r){
       if (m.closed) return;
       m.closed = true;
@@ -556,7 +563,12 @@ UI.modal = function(html, opt){
       if (m.onclose) m.onclose(r);
     }
   };
-  ov.addEventListener('click', e => { if (e.target === ov && m.dismiss) m.close(); });
+  let downOnOv = false;
+  ov.addEventListener('pointerdown', e => { downOnOv = (e.target === ov); });
+  ov.addEventListener('click', e => {
+    if (e.target === ov && downOnOv && m.dismiss) m.requestClose();
+    downOnOv = false;
+  });
   ov.addEventListener('touchmove', e => { if (e.target === ov && e.cancelable) e.preventDefault(); }, { passive: false });
   if (!reduceMotion) attachBounce(box, box, false);
   UI.stack.push(m);
@@ -589,7 +601,7 @@ UI.confirm = function(msg, o){
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const m = UI.stack[UI.stack.length - 1];
-  if (m && m.dismiss) m.close();
+  if (m && m.dismiss) m.requestClose();
 });
 new MutationObserver(UI.lock).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 if (!reduceMotion) attachBounce(document, $('app'), true);
