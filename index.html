@@ -227,6 +227,25 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
   .modal{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== تذكير الذكر ===== */
+:root.has-dhikr{--tb:calc(56px + 2rem + env(safe-area-inset-top))}
+:root.has-dhikr .topbar{min-height:54px}
+:root.has-dhikr .q{scroll-margin-top:calc(var(--tb) + 108px)}
+.dhikr{max-width:1120px;margin:4px auto 0;height:2rem;display:flex;align-items:center;gap:8px;
+  border-top:1px solid rgba(255,255,255,.12)}
+.dhikr[hidden]{display:none}
+.dhikr-txt{flex:1;min-width:0;text-align:center;font-family:"Amiri",Georgia,serif;color:#f3d78a;
+  font-size:.98rem;line-height:calc(2rem - 1px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transition:opacity .6s}
+.dhikr-txt.show{opacity:1}
+.dhikr-ctrl{flex:0 0 auto;display:flex;align-items:center;height:1.85rem;border-radius:10px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);overflow:hidden}
+.dhikr-btn{width:38px;height:100%;padding:0;border:0;background:transparent;color:#fff;
+  cursor:pointer;font-size:.95rem;line-height:1}
+.dhikr-sel{height:100%;padding:0 6px;border:0;border-right:1px solid rgba(255,255,255,.2);
+  background:transparent;color:#fff;font:inherit;font-size:.78rem;cursor:pointer;outline:none}
+.dhikr-sel.is-muted{opacity:.65}
+.dhikr-sel option{background:#1b380d;color:#fff}
 </style>
 </head>
 <body>
@@ -250,6 +269,13 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}
 <!-- الشريط العلوي (يُملأ من السكربت: الشعار + الحساب + المظهر + حجم الخط) -->
 <header class="topbar" id="topbar" hidden>
   <div class="tb-in" id="tbIn"></div>
+  <div class="dhikr" id="dhikr" hidden>
+    <div class="dhikr-txt" id="dhikrTxt" role="status"></div>
+    <div class="dhikr-ctrl">
+      <button class="dhikr-btn" id="dhikrBtn" type="button"></button>
+      <select class="dhikr-sel" id="dhikrSel" aria-label="مدة التذكير"></select>
+    </div>
+  </div>
 </header>
 
 <!-- حاوية الشاشات (الرئيسية / الامتحان / الإنجازات / الأدمن) -->
@@ -804,6 +830,7 @@ Router.render = function(){
   const r = Router.parse();
   if (r.name === 'exam' && r.alias) history.replaceState(null, '', '?exam=' + encodeURIComponent(r.id) + (location.hash || ''));
   Router.cur = r;
+  Dhikr.sync();
   document.title = 'مِضْمَار';
   $('app').classList.toggle('wide', r.name === 'admin');
   if (r.name === 'exam' || r.name === 'achievements') Router.passed = true;
@@ -3789,6 +3816,144 @@ Act['adm-am-role'] = b => {
   UI.confirm('تغيير دور «' + admAdminName(u) + '» إلى ' + ROLE_AR[r] + (r === 'owner' ? '؟ سيملك إدارة كل المشرفين بمن فيهم أنت.' : '؟'), { title: 'تغيير الدور', ok: 'تأكيد', danger: true })
     .then(y => { if (y) admAdminOp('setAdminRole', { username: u, role: r }, 'تم تغيير الدور ✓'); });
 };
+/* ================= تذكير الذكر الدوري ================= */
+const DHIKR_CFG = {
+  enabled: true,
+  defaultMinutes: 10, // الافتراضي: كل 10 دقائق (:00 :10 :20 :30 :40 :50)
+  intervals: [
+    { m: 5,  label: '5 د',  hint: 'التذكير كل 5 دقائق' },
+    { m: 10, label: '10 د', hint: 'التذكير كل 10 دقائق' },
+    { m: 15, label: '15 د', hint: 'التذكير كل ربع ساعة' },
+    { m: 20, label: '20 د', hint: 'التذكير كل ثلث ساعة' }
+  ],
+  graceMs: 20000,     // نافذة السماح من بداية الفترة (20 ثانية)
+  volume: 0.45,       // يتجاهله iOS (اضبط الهدوء في الملف الصوتي نفسه)
+  showMs: 5000,       // مدة ظهور النص البصري (5 ثوانٍ)
+  scope: 'exam',      // 'exam' لصفحات الامتحان فقط | أو 'all' للكل (المشرفون مستثنون دائماً)
+  tracks: [
+    { src: 'audio/dhikr-01.mp3', text: 'اللهم صلِّ وسلم على نبينا محمد' },
+    { src: 'audio/dhikr-02.mp3', text: 'لا تنسَ ذكر الله' },
+    { src: 'audio/dhikr-03.mp3', text: 'سبحان الله وبحمده، سبحان الله العظيم' },
+    { src: 'audio/dhikr-04.mp3', text: 'أستغفر الله وأتوب إليه' }
+  ]
+};
+
+const Dhikr = (function(){
+  const C = DHIKR_CFG, KEY = 'midmar_dhikr_min';
+  const audio = new Audio();
+  let intervalMs = C.defaultMinutes * 60000;
+  let muted = false, unlocked = false, on = false, seenMin = null, timer = null, hideT = null;
+
+  const SILENT = 'data:audio/wav;base64,' + btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0' + '\x80'.repeat(800));
+  const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
+
+  function play(src){
+    try {
+      audio.src = src;
+      audio.volume = C.volume;
+      const p = audio.play();
+      return p || Promise.resolve();
+    } catch (e) { return Promise.reject(e); }
+  }
+  function unlock(){
+    if (unlocked || !audio.paused) return;
+    play(SILENT).then(() => {
+      unlocked = true;
+      EVENTS.forEach(ev => document.removeEventListener(ev, unlock, true));
+    }).catch(() => {});
+  }
+  EVENTS.forEach(ev => document.addEventListener(ev, unlock, true));
+
+  function showText(txt, ms){
+    const el = $('dhikrTxt');
+    el.textContent = txt;
+    el.classList.add('show');
+    clearTimeout(hideT);
+    hideT = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  const sel = $('dhikrSel');
+  C.intervals.forEach(it => {
+    const opt = document.createElement('option');
+    opt.value = String(it.m);
+    opt.textContent = it.label;
+    sel.appendChild(opt);
+  });
+  sel.value = String(C.defaultMinutes);
+
+  function drawBtn(){
+    const b = $('dhikrBtn');
+    b.textContent = muted ? '🔇' : '🔊';
+    b.title = muted ? 'تشغيل صوت التذكير' : 'كتم صوت التذكير';
+    b.setAttribute('aria-label', b.title);
+    sel.classList.toggle('is-muted', muted);
+  }
+  $('dhikrBtn').addEventListener('click', () => {
+    muted = !muted;
+    if (muted) audio.pause();
+    drawBtn();
+  });
+  sel.addEventListener('change', () => {
+    const it = C.intervals.find(x => x.m === +sel.value);
+    if (!it) return;
+    intervalMs = it.m * 60000;
+    if (muted) { muted = false; drawBtn(); } // لو كان مكتوماً واختار مدة، يرجع الصوت يعمل
+    showText(it.hint, 2500);
+    tick();
+  });
+  drawBtn();
+
+  // منع تكرار الصوت بين تبويبين مفتوحين في نفس الدقيقة (بدون حفظ تفضيل الكتم أو المدة)
+  function claim(minKey, fn){
+    const run = () => {
+      try {
+        if (localStorage.getItem(KEY) === String(minKey)) return;
+        localStorage.setItem(KEY, String(minKey));
+      } catch (e) {}
+      fn();
+    };
+    if (navigator.locks) navigator.locks.request(KEY, run).catch(() => {});
+    else run();
+  }
+
+  function ring(slot, minKey){
+    const t = C.tracks[slot % C.tracks.length];
+    showText(t.text, C.showMs);
+    if (muted || !unlocked) return;
+    claim(minKey, () => { if (on && !muted) play(t.src).catch(() => {}); });
+  }
+
+  function tick(){
+    clearTimeout(timer);
+    if (!on || document.hidden) return;
+    const now = nowS(), minKey = Math.floor(now / 60000);
+    const slot = Math.floor(now / intervalMs), into = now - slot * intervalMs;
+    if (minKey !== seenMin && into < C.graceMs) { seenMin = minKey; ring(slot, minKey); }
+    timer = setTimeout(tick, Math.min(15000, intervalMs - into + 50));
+  }
+
+  function fixTb(){
+    if (!on) { document.documentElement.style.removeProperty('--tb'); return; }
+    const tb = $('topbar');
+    if (tb && !tb.hidden) {
+      document.documentElement.style.setProperty('--tb', Math.ceil(tb.getBoundingClientRect().height) + 'px');
+    }
+  }
+  if (window.ResizeObserver && $('topbar')) new ResizeObserver(fixTb).observe($('topbar'));
+
+  function sync(){
+    const name = Router.cur ? Router.cur.name : '';
+    on = C.enabled && C.tracks.length > 0 && name !== 'admin' && (C.scope === 'all' || name === 'exam');
+    $('dhikr').hidden = !on;
+    document.documentElement.classList.toggle('has-dhikr', on);
+    fixTb();
+    if (!on) { audio.pause(); $('dhikrTxt').classList.remove('show'); }
+    tick();
+  }
+
+  document.addEventListener('visibilitychange', tick);
+  return { sync: sync };
+})();
 
 /* ==========================================================================
    80_boot.js — التهيئة والإقلاع (آخر جزء): يغلق الـ IIFE والسكربت والصفحة
