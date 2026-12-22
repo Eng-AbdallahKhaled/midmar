@@ -3831,10 +3831,12 @@ const DHIKR_CFG = {
   showMs: 5000,       // مدة ظهور النص البصري (5 ثوانٍ)
   scope: 'exam',      // 'exam' لصفحات الامتحان فقط | أو 'all' للكل (المشرفون مستثنون دائماً)
   tracks: [
-    { src: 'audio/dhikr-01.mp3', text: 'اللهم صلِّ وسلم على نبينا محمد' },
-    { src: 'audio/dhikr-02.mp3', text: 'لا تنسَ ذكر الله' },
-    { src: 'audio/dhikr-03.mp3', text: 'سبحان الله وبحمده، سبحان الله العظيم' },
-    { src: 'audio/dhikr-04.mp3', text: 'أستغفر الله وأتوب إليه' }
+    { src: 'audio/dhikr-01.mp3', text: 'اللهم صلِّ وسلم على نبينا محمد' },       // :00
+    { src: 'audio/dhikr-02.mp3', text: 'لا تنسَ ذكر الله' },                     // :10
+    { src: 'audio/dhikr-03.mp3', text: 'سبحان الله وبحمده، سبحان الله العظيم' }, // :20
+    { src: 'audio/dhikr-04.mp3', text: 'لا إله إلا الله وحده لا شريك له' },      // :30
+    { src: 'audio/dhikr-05.mp3', text: 'أستغفر الله وأتوب إليه' },               // :40
+    { src: 'audio/dhikr-06.mp3', text: 'لا حول ولا قوة إلا بالله' }              // :50
   ]
 };
 
@@ -3928,7 +3930,13 @@ const Dhikr = (function(){
     if (!on || document.hidden) return;
     const now = nowS(), minKey = Math.floor(now / 60000);
     const slot = Math.floor(now / intervalMs), into = now - slot * intervalMs;
-    if (minKey !== seenMin && into < C.graceMs) { seenMin = minKey; ring(slot, minKey); }
+    if (minKey !== seenMin && into < C.graceMs) {
+      seenMin = minKey;
+      const idx = (intervalMs === 5 * 60000)
+        ? (Math.floor(minKey / 5) % C.tracks.length)
+        : (Math.floor((minKey % 60) / 10) % C.tracks.length);
+      ring(idx, minKey);
+    }
     timer = setTimeout(tick, Math.min(15000, intervalMs - into + 50));
   }
 
