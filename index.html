@@ -1740,17 +1740,27 @@ function parseOld(s){
 }
 /* ترحيل تقدّم النسخة القديمة (مفتاح الإجابة القديم = lk) — قراءة فقط، لا حذف */
 function migrateLegacy(x){
-  if (x.official || x.locked || x.id !== DEFAULT_EXAM) return;
+  if (x.official || x.id !== DEFAULT_EXAM) return;
+  if (x.locked && x.serverHasAns) return;
   const old = Legacy.readProgress(x.id);
   if (!old || !old.answers || typeof old.answers !== 'object') return;
-  let n = 0;
+  const cand = {};
+  let n = 0, sc = 0;
   x.qs.forEach(q => {
     if (x.ans[q.id] !== undefined || !q.lk) return;
     const v = old.answers[q.lk];
-    if (Number.isInteger(v) && v >= 0 && v < q.o.length) { x.ans[q.id] = v; n++; }
+    if (Number.isInteger(v) && v >= 0 && v < q.o.length) {
+      cand[q.id] = v; n++;
+      if (q.a !== undefined && v === q.a) sc++;
+    }
   });
   if (!n) return;
-  x.migrated = n;
+  if (x.locked) {
+    const at = x.attempt || {};
+    if (Object.keys(x.ans).length > 0 || n !== (Number(at.answered) || 0) || sc !== (Number(at.score) || 0)) return;
+  }
+  Object.assign(x.ans, cand);
+  if (!x.locked) x.migrated = n;
   if (!x.startMs) x.startMs = (+old.startMs > 1577836800000 ? +old.startMs : parseOld(old.startTime)) || 0;
   if (!x.endMs && n === x.qs.length) x.endMs = (+old.endMs > 1577836800000 ? +old.endMs : parseOld(old.endTime)) || 0;
 }
@@ -1929,10 +1939,10 @@ function syncOk(x, res, body, sig, sent){
         }
       });
     }
+    if (res.locked) x.locked = true;
     if (res.saved && body.answers && Object.keys(body.answers).length) x.serverHasAns = true;
     if (x.locked && !x.serverHasAns && !res.backfilled) x.backfillTried = true;
     x.syncedSig = (added && X === x) ? practiceSig() : sig;
-    if (res.locked) x.locked = true;
     saveLocal(x);
     if (alive() && X === x) { renderStats(); renderCtl(); renderNote(); if (added) renderMain(); }
   }
