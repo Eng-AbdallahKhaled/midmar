@@ -1,0 +1,40 @@
+name: "Feature Request — اقتراح ميزة أو تطوير"
+description: "اقترح فكرة جديدة أو تحسيناً لتجربة الاستخدام في منصة مِضْمَار"
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        أهلاً بك! يسعدنا سماع أفكارك لتطوير **منصة مِضْمَار**.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: "وصف الاقتراح (Feature idea)"
+      description: "اشرح الميزة أو التحسين اللي تقترحه والفائدة منه."
+      placeholder: "مثال: إضافة خيار لتصفية الأسئلة حسب..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: "القسم المرتبط (Area)"
+      options:
+        - "الامتحانات والأسئلة"
+        - "الواجهة والتصميم (UI / UX)"
+        - "تطبيق الجوال (PWA)"
+        - "لوحة الشرف والإنجازات"
+        - "الشهادات"
+        - "أخرى"
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "تفاصيل إضافية أو أمثلة (اختياري)"
+      description: "لو عندك تصور معين أو صورة توضيحية، ضيفها هنا."
+    validations:
+      required: false
