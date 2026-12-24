@@ -1033,6 +1033,7 @@ function renderFooter(r){
     '<div class="foot-dev">' +
       '<a class="foot-gh" href="https://github.com/Eng-AbdallahKhaled" target="_blank" rel="noopener noreferrer">' + ghIcon + '<span>تطوير: م. عبد الله خالد</span></a>' +
       '<a class="foot-gh star" href="https://github.com/Eng-AbdallahKhaled/midmar" target="_blank" rel="noopener noreferrer">⭐ <span>ادعم المشروع على GitHub</span></a>' +
+      '<a class="foot-gh" href="https://github.com/Eng-AbdallahKhaled/midmar/issues/new/choose" target="_blank" rel="noopener noreferrer">💬 <span>اقتراح أو بلاغ</span></a>' +
     '</div>';
   const link = (r.name === 'admin' || r.name === 'welcome') ? '' :
     '<a class="foot-adm" data-nav href="' + esc(location.pathname) + '?admin">' + (AdminSession.get() ? 'لوحة المشرفين' : 'دخول المشرفين') + '</a>';
