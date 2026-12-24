@@ -1,0 +1,59 @@
+name: "Bug Report — الإبلاغ عن مشكلة"
+description: "الإبلاغ عن خطأ تقني أو سلوك غير متوقع في منصة مِضْمَار"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكراً لمساهمتك في تحسين **منصة مِضْمَار**!
+        **تنبيه مهم للخصوصية:** من فضلك لا تكتب رقم الهاتف أو كلمة المرور أو أي بيانات شخصية داخل البلاغ لأن الصفحة عامة للجميع.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "وصف المشكلة (Description)"
+      description: "اشرح باختصار إيه اللي حصل وإيه اللي كنت متوقع يحصل."
+      placeholder: "مثال: عند فتح صفحة الامتحان من الموبايل..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "خطوات تكرار المشكلة (Steps to reproduce)"
+      placeholder: |
+        1. افتح صفحة ...
+        2. اضغط على ...
+        3. تظهر المشكلة ...
+    validations:
+      required: false
+
+  - type: dropdown
+    id: device
+    attributes:
+      label: "الجهاز (Device)"
+      options:
+        - "Android (موبايل أندرويد)"
+        - "iPhone / iPad (آيفون / آيباد)"
+        - "Windows / Desktop (كمبيوتر أو لابتوب)"
+        - "App / PWA (التطبيق المثبّت)"
+        - "أخرى"
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: "المتصفح وإصداره (Browser)"
+      placeholder: "مثال: Brave, Chrome, Safari"
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "لقطات شاشة (اختياري — Screenshots)"
+      description: "تقدر تسحب الصورة هنا مباشرة (تأكد من إخفاء أي بيانات شخصية)."
+    validations:
+      required: false
